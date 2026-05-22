@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard - Russel Academy</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Poppins', sans-serif;
+}
+
+body {
+  display: flex;
+  background: #f8fafc;
+}
+
+/* SIDEBAR */
+.sidebar {
+  width: 250px;
+  height: 100vh;
+  background: #7f1d1d;
+  color: white;
+  padding: 20px;
+  position: fixed;
+  overflow-y:auto;
+}
+
+.sidebar h2 {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.sidebar a {
+  display: block;
+  color: white;
+  text-decoration: none;
+  padding: 12px;
+  margin: 5px 0;
+  border-radius: 5px;
+  transition: 0.3s;
+}
+
+.sidebar a:hover {
+  background: #facc15;
+  color: black;
+}
+
+/* MAIN */
+.main {
+  margin-left: 250px;
+  width: calc(100% - 250px);
+  padding: 20px;
+}
+
+/* TOPBAR */
+.topbar {
+  background: white;
+  padding: 15px;
+  border-radius: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* CARDS */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.card {
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+  text-align: center;
+}
+
+.card h3 {
+  color: #7f1d1d;
+  font-size: 28px;
+}
+
+/* SECTION */
+.section {
+  margin-top: 30px;
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+/* INPUTS */
+input, select {
+  width: 100%;
+  padding: 10px;
+  margin: 8px 0;
+  border-radius: 6px;
+  border: 1px solid #ddd;
+}
+
+/* BUTTON */
+button {
+  background: #7f1d1d;
+  color: white;
+  border: none;
+  padding: 10px 15px;
+  border-radius: 5px;
+  cursor: pointer;
+  margin: 5px;
+}
+
+button:hover {
+  background: #5a1414;
+}
+
+/* LEARNING AREA LIST */
+.list-item {
+  background: #fff7ed;
+  padding: 10px;
+  margin-top: 8px;
+  border-radius: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* RESPONSIVE */
+@media(max-width: 900px) {
+  body {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    position: relative;
+    width: 100%;
+    height: auto;
+  }
+
+  .main {
+    margin-left: 0;
+    width: 100%;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <h2>Admin Panel</h2>
+
+  <a href="#">Dashboard</a>
+  <a href="studentsadmin.html">Students</a>
+  <a href="teachersadmin.html">Teachers</a>
+  <a href="class_list.html">Classes</a>
+   <a href="applications-admin.html">
+    📥 Applications
+  </a>
+  <a href="test.html">Exam Analysis</a>
+  <a href="examentry.html">Exam Entry</a>
+  <a href="timetable.html">Timetable</a>
+  <a href="fees-dashboard.html">💰 Fees</a>
+  <a href="announcements.html">Announcements</a>
+  <a href="settings.html">Settings</a>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <div class="topbar">
+    <h2>Welcome Admin</h2>
+    <button onclick="logout()">Logout</button>
+  </div>
+
+  <!-- STATS -->
+  <div class="cards">
+    <div class="card">
+      <h3 id="studentCount">0</h3>
+      <p>Students</p>
+    </div>
+
+    <div class="card">
+      <h3 id="teacherCount">0</h3>
+      <p>Teachers</p>
+    </div>
+
+    <div class="card">
+      <h3>40</h3>
+      <p>Classes</p>
+    </div>
+
+    <div class="card">
+      <h3>92%</h3>
+      <p>Attendance</p>
+    </div>
+  </div>
+
+  <!-- QUICK ACTIONS -->
+  <div class="section">
+    <h3>Quick Actions</h3>
+    <br>
+
+    <button onclick="addStudent()">Add Student</button>
+    <button onclick="addTeacher()">Add Teacher</button>
+    <button>Create Announcement</button>
+  </div>
+
+  <!-- 🔥 NEW: LEARNING AREAS SECTION -->
+  <div class="section">
+    <h3>Learning Areas</h3>
+
+    <input type="text" id="subjectName" placeholder="Subject Name">
+    <input type="text" id="subjectCode" placeholder="Subject Code">
+
+    <select id="subjectGrade">
+      <option value="">Select Grade</option>
+      <option>Ground</option>
+      <option>PP1</option>
+      <option>PP2</option>
+      <option>Grade 1</option>
+      <option>Grade 2</option>
+      <option>Grade 3</option>
+      <option>Grade 4</option>
+      <option>Grade 5</option>
+      <option>Grade 6</option>
+      <option>Grade 7</option>
+      <option>Grade 8</option>
+      <option>Grade 9</option>
+      <option>Grade 10</option>
+      <option>Grade 11</option>
+      <option>Grade 12</option>
+    </select>
+
+    <button onclick="addLearningArea()">Add Learning Area</button>
+
+    <h4 style="margin-top:20px;">Saved Learning Areas</h4>
+    <div id="learningList"></div>
+  </div>
+
+</div>
+
+<!-- FIREBASE -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+  databaseURL: "https://schooldb-1826c-default-rtdb.firebaseio.com/"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+/* STUDENT */
+function addStudent(){
+  window.location.href = "add_student.html";
+}
+
+/* TEACHER */
+function addTeacher(){
+  window.location.href = "add_teacher.html";
+}
+
+/* LEARNING AREA ADD */
+function addLearningArea(){
+
+  const name = document.getElementById("subjectName").value.trim();
+  const code = document.getElementById("subjectCode").value.trim();
+  const grade = document.getElementById("subjectGrade").value;
+
+  if(!name || !code || !grade){
+    alert("Fill all learning area fields");
+    return;
+  }
+
+  db.ref("learningAreas/" + code.toLowerCase()).set({
+    name,
+    code,
+    grade
+  });
+
+  document.getElementById("subjectName").value = "";
+  document.getElementById("subjectCode").value = "";
+  document.getElementById("subjectGrade").value = "";
+
+  alert("Learning Area added 🔥");
+}
+
+/* DISPLAY LEARNING AREAS */
+db.ref("learningAreas").on("value", snap => {
+
+  const list = document.getElementById("learningList");
+  list.innerHTML = "";
+
+  snap.forEach(child => {
+    const d = child.val();
+
+    list.innerHTML += `
+      <div class="list-item">
+        <div>
+          <b>${d.name}</b><br>
+          ${d.code} - ${d.grade}
+        </div>
+      </div>
+    `;
+  });
+});
+
+/* COUNTS */
+db.ref("students").on("value", snap => {
+  document.getElementById("studentCount").innerText = snap.numChildren();
+});
+
+db.ref("teachers").on("value", snap => {
+  document.getElementById("teacherCount").innerText = snap.numChildren();
+});
+
+/* LOGOUT */
+function logout(){
+  window.location.href="login.html";
+}
+</script>
+
+</body>
+</html>

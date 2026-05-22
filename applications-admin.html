@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>Applications - Admin</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Poppins',sans-serif;
+}
+
+body{
+  background:#f3f4f6;
+}
+
+header{
+  background:#7f1d1d;
+  color:white;
+  padding:20px;
+}
+
+header h1{
+  font-size:24px;
+}
+
+.container{
+  padding:25px;
+}
+
+.application-grid{
+  display:grid;
+  grid-template-columns:
+  repeat(auto-fit,minmax(320px,1fr));
+
+  gap:20px;
+}
+
+.card{
+  background:white;
+  border-radius:15px;
+  padding:22px;
+  box-shadow:0 5px 15px rgba(0,0,0,0.08);
+  border-top:5px solid #facc15;
+}
+
+.card h3{
+  color:#7f1d1d;
+  margin-bottom:15px;
+}
+
+.card p{
+  margin-bottom:8px;
+  color:#374151;
+  font-size:14px;
+}
+
+.status{
+  display:inline-block;
+  padding:6px 12px;
+  border-radius:20px;
+  font-size:12px;
+  font-weight:600;
+  margin-top:10px;
+}
+
+.pending{
+  background:#fef3c7;
+  color:#92400e;
+}
+
+.approved{
+  background:#dcfce7;
+  color:#166534;
+}
+
+.rejected{
+  background:#fee2e2;
+  color:#991b1b;
+}
+
+.actions{
+  margin-top:18px;
+  display:flex;
+  gap:10px;
+}
+
+.actions button{
+  flex:1;
+  border:none;
+  padding:10px;
+  border-radius:8px;
+  cursor:pointer;
+  font-weight:600;
+}
+
+.approve-btn{
+  background:#16a34a;
+  color:white;
+}
+
+.reject-btn{
+  background:#dc2626;
+  color:white;
+}
+
+.empty{
+  text-align:center;
+  padding:50px;
+  color:gray;
+}
+
+</style>
+</head>
+<body>
+
+<header>
+
+  <h1>
+    Student Applications
+  </h1>
+
+</header>
+
+<div class="container">
+
+  <div class="application-grid"
+  id="applicationContainer">
+
+    <div class="empty">
+      Loading applications...
+    </div>
+
+  </div>
+
+</div>
+
+<!-- FIREBASE -->
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<script>
+
+const firebaseConfig = {
+
+  apiKey: "YOUR_API_KEY",
+
+  authDomain:
+  "schooldb-1826c.firebaseapp.com",
+
+  databaseURL:
+  "https://schooldb-1826c-default-rtdb.firebaseio.com",
+
+  projectId:
+  "schooldb-1826c",
+
+  storageBucket:
+  "schooldb-1826c.appspot.com",
+
+  messagingSenderId:
+  "YOUR_MESSAGING_ID",
+
+  appId:
+  "YOUR_APP_ID"
+
+};
+
+firebase.initializeApp(firebaseConfig);
+
+const db = firebase.database();
+
+const container =
+document.getElementById(
+  "applicationContainer"
+);
+
+/* LOAD APPLICATIONS */
+
+db.ref("applications")
+.on("value", snap => {
+
+  container.innerHTML = "";
+
+  if(!snap.exists()){
+
+    container.innerHTML = `
+
+      <div class="empty">
+        No applications found
+      </div>
+
+    `;
+
+    return;
+
+  }
+
+  const applications = [];
+
+  snap.forEach(child => {
+
+    applications.push({
+
+      id:child.key,
+
+      ...child.val()
+
+    });
+
+  });
+
+  applications.sort((a,b)=>
+
+    b.timestamp - a.timestamp
+
+  );
+
+  applications.forEach(app => {
+
+    const card =
+    document.createElement("div");
+
+    card.className = "card";
+
+    card.innerHTML = `
+
+      <h3>
+        ${app.studentName}
+      </h3>
+
+      <p>
+        <strong>Grade:</strong>
+        ${app.grade}
+      </p>
+
+      <p>
+        <strong>Gender:</strong>
+        ${app.gender}
+      </p>
+
+      <p>
+        <strong>Parent:</strong>
+        ${app.parentName}
+      </p>
+
+      <p>
+        <strong>Phone:</strong>
+        ${app.phone}
+      </p>
+
+      <p>
+        <strong>Talent:</strong>
+        ${app.talent || "N/A"}
+      </p>
+
+      <p>
+        <strong>Special Needs:</strong>
+        ${app.specialNeeds || "None"}
+      </p>
+
+      <p>
+        <strong>Date:</strong>
+        ${app.createdAt}
+      </p>
+
+      <div class="status ${app.status.toLowerCase()}">
+        ${app.status}
+      </div>
+
+      <div class="actions">
+
+        <button class="approve-btn"
+        onclick="updateStatus(
+          '${app.id}',
+          'Approved'
+        )">
+
+          Approve
+
+        </button>
+
+        <button class="reject-btn"
+        onclick="updateStatus(
+          '${app.id}',
+          'Rejected'
+        )">
+
+          Reject
+
+        </button>
+
+      </div>
+
+    `;
+
+    container.appendChild(card);
+
+  });
+
+});
+
+/* UPDATE STATUS */
+
+function updateStatus(id,status){
+
+  db.ref("applications/" + id)
+  .update({
+
+    status:status
+
+  });
+
+}
+
+</script>
+
+</body>
+</html>

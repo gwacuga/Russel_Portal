@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Russel Academy Portal</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+* {
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Poppins',sans-serif;
+}
+
+body {
+  height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:linear-gradient(135deg,#7f1d1d,#3f0d0d);
+}
+
+/* LOGIN CARD */
+.box {
+  width:360px;
+  background:white;
+  padding:30px;
+  border-radius:14px;
+  box-shadow:0 15px 40px rgba(0,0,0,0.35);
+  border-top:5px solid #facc15;
+}
+
+h2 {
+  text-align:center;
+  color:#7f1d1d;
+  margin-bottom:20px;
+}
+
+select,input {
+  width:100%;
+  padding:12px;
+  margin:10px 0;
+  border-radius:8px;
+  border:1px solid #ddd;
+  outline:none;
+}
+
+button {
+  width:100%;
+  padding:12px;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+  background:linear-gradient(135deg,#7f1d1d,#3f0d0d);
+  color:white;
+  font-weight:500;
+}
+
+button:hover {
+  background:#5a1414;
+}
+
+/* LOADING */
+#loading {
+  display:none;
+  text-align:center;
+  margin-top:10px;
+  color:#7f1d1d;
+}
+
+/* SUCCESS / ERROR */
+.card, .error-card {
+  position:fixed;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  width:320px;
+  padding:25px;
+  border-radius:14px;
+  text-align:center;
+  box-shadow:0 20px 50px rgba(0,0,0,0.35);
+  display:none;
+  z-index:9999;
+}
+
+.card {
+  background:white;
+  border-top:5px solid #facc15;
+}
+
+.card h3 {
+  color:#7f1d1d;
+}
+
+.error-card {
+  background:#fff5f5;
+  border-top:5px solid red;
+}
+
+.error-card h3 {
+  color:red;
+}
+
+.card button {
+  margin-top:10px;
+}
+
+.error-card button {
+  background:red;
+  color:white;
+  margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+<h2>Russel Academy Portal</h2>
+
+<select id="role">
+<option value="student">Student</option>
+<option value="teacher">Teacher</option>
+<option value="admin">Admin</option>
+</select>
+
+<input type="text" id="email" placeholder="Email / Admission No">
+<input type="password" id="password" placeholder="Password">
+
+<button onclick="login()">Login</button>
+
+<div id="loading">Checking credentials...</div>
+</div>
+
+<!-- SUCCESS -->
+<div id="welcomeCard" class="card">
+<h3>Login Successful 👑</h3>
+<p>Redirecting...</p>
+<button onclick="goDashboard()">Continue</button>
+</div>
+
+<!-- ERROR -->
+<div id="errorCard" class="error-card">
+<h3>Login Failed ❌</h3>
+<p id="errorMsg">Incorrect details</p>
+<button onclick="closeError()">Try Again</button>
+</div>
+
+<!-- FIREBASE -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyCK_d0uML9HxfA-MC-08T1lkN2IcerS0Zc",
+  authDomain: "schooldb-1826c.firebaseapp.com",
+  databaseURL: "https://schooldb-1826c-default-rtdb.firebaseio.com",
+  projectId: "schooldb-1826c"
+};
+
+firebase.initializeApp(firebaseConfig);
+
+const auth = firebase.auth();
+const db = firebase.database();
+
+/* LOGIN */
+function login() {
+
+  const role = document.getElementById("role").value;
+  const id = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+
+  if(!id || !password){
+    showError("Fill all fields");
+    return;
+  }
+
+  document.getElementById("loading").style.display = "block";
+
+  /* ===================== STUDENT LOGIN ===================== */
+  if(role === "student") {
+
+    db.ref("students/" + id).once("value")
+    .then((snap)=>{
+
+      if(!snap.exists()){
+        showError("Student not found");
+        stopLoading();
+        return;
+      }
+
+      const student = snap.val();
+
+      if(student.password === password){
+
+        // ✅ FIXED SESSION SAVE (IMPORTANT)
+        localStorage.setItem("admissionNo", student.admissionNo);
+
+        showSuccess();
+
+        setTimeout(()=>{
+          window.location.href="student.html";
+        },1200);
+
+      } else {
+        showError("Wrong password");
+      }
+
+      stopLoading();
+    });
+  }
+
+  /* ===================== TEACHER LOGIN ===================== */
+ if(role === "teacher") {
+
+  const input = id.trim();
+
+  db.ref("teachers").once("value")
+  .then((snap)=>{
+
+    let foundTeacher = null;
+    let teacherKey = null;
+
+    snap.forEach(child => {
+      const data = child.val();
+
+      if(
+        child.key === input ||          // staffId match
+        data.email === input            // email match
+      ){
+        foundTeacher = data;
+        teacherKey = child.key;
+      }
+    });
+
+    if(!foundTeacher){
+      showError("Teacher not found");
+      stopLoading();
+      return;
+    }
+
+    if(foundTeacher.password === password){
+
+      localStorage.setItem("teacher", teacherKey);
+
+      showSuccess();
+
+      setTimeout(()=>{
+        window.location.href="teacher.html";
+      },1200);
+
+    } else {
+      showError("Wrong password");
+    }
+
+    stopLoading();
+  });
+}
+
+  /* ===================== ADMIN LOGIN ===================== */
+  if(role === "admin") {
+
+    auth.signInWithEmailAndPassword(id,password)
+    .then((userCredential)=>{
+
+      const uid = userCredential.user.uid;
+
+      db.ref("admins/" + uid).once("value")
+      .then((snap)=>{
+
+        if(snap.exists()){
+          localStorage.setItem("admin", uid);
+          showSuccess();
+
+          setTimeout(()=>{
+            window.location.href="admin.html";
+          },1200);
+
+        } else {
+          auth.signOut();
+          showError("Not authorized admin");
+        }
+
+        stopLoading();
+      });
+
+    })
+    .catch(()=>{
+      showError("Invalid admin credentials");
+      stopLoading();
+    });
+  }
+}
+
+/* STOP LOADING */
+function stopLoading(){
+  document.getElementById("loading").style.display = "none";
+}
+
+/* SUCCESS */
+function showSuccess(){
+  document.getElementById("welcomeCard").style.display="block";
+}
+
+/* ERROR */
+function showError(msg){
+  document.getElementById("errorCard").style.display="block";
+  document.getElementById("errorMsg").innerText = msg;
+}
+
+/* CLOSE ERROR */
+function closeError(){
+  document.getElementById("errorCard").style.display="none";
+}
+
+/* REDIRECT */
+function goDashboard(){
+  window.location.href="admin.html";
+}
+</script>
+
+</body>
+</html>

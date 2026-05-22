@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exam Entry - Russel Academy</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Poppins,sans-serif;
+}
+
+body{
+  background:#f1f5f9;
+  display:flex;
+  min-height:100vh;
+}
+
+.sidebar{
+  width:240px;
+  background:#7f1d1d;
+  color:white;
+  padding:20px;
+}
+
+.sidebar h2{
+  text-align:center;
+  margin-bottom:20px;
+}
+
+.sidebar a{
+  display:block;
+  padding:10px;
+  color:white;
+  text-decoration:none;
+  border-radius:6px;
+  margin:5px 0;
+}
+
+.sidebar a:hover{
+  background:#facc15;
+  color:black;
+}
+
+.main{
+  flex:1;
+  padding:20px;
+}
+
+.topbar{
+  background:white;
+  padding:15px 20px;
+  border-radius:12px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  box-shadow:0 4px 12px rgba(0,0,0,0.08);
+  margin-bottom:15px;
+}
+
+.card{
+  background:white;
+  padding:15px;
+  border-radius:12px;
+  box-shadow:0 4px 12px rgba(0,0,0,0.08);
+  margin-top:15px;
+}
+
+.filters{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+}
+
+select,input{
+  padding:10px;
+  border-radius:6px;
+  border:1px solid #ddd;
+}
+
+button{
+  padding:10px 15px;
+  border:none;
+  border-radius:6px;
+  background:#7f1d1d;
+  color:white;
+  cursor:pointer;
+}
+
+button:hover{
+  background:#5a1414;
+}
+
+.table-container{
+  overflow:auto;
+  margin-top:10px;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  min-width:900px;
+}
+
+th,td{
+  padding:10px;
+  border-bottom:1px solid #ddd;
+  text-align:center;
+}
+
+th{
+  background:#7f1d1d;
+  color:white;
+  position:sticky;
+  top:0;
+}
+
+.not-set-header{
+  background:#dc2626 !important;
+}
+
+.not-set-cell{
+  background:#fee2e2;
+  color:#b91c1c;
+  font-size:12px;
+}
+
+input.mark{
+  width:65px;
+  text-align:center;
+}
+
+/* EXAM SETUP GRID */
+.exam-setup-grid{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+
+/* EACH SUBJECT CARD (smaller) */
+.exam-card{
+  min-width:150px;
+  max-width:180px;
+  background:#f9fafb;
+  border:1px solid #e5e7eb;
+  border-radius:8px;
+  padding:6px 8px;
+  flex:0 0 auto;
+}
+
+/* TITLE */
+.exam-title{
+  font-size:13px;
+  font-weight:600;
+  margin-bottom:4px;
+  color:#7f1d1d;
+}
+
+/* ROW */
+.exam-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  font-size:12px;
+  margin-bottom:4px;
+}
+
+/* PAPER INPUTS */
+.paper-inputs{
+  display:flex;
+  flex-wrap:wrap;
+  gap:4px;
+}
+
+/* SMALL INPUTS */
+.paper-inputs input{
+  width:45px;
+  padding:4px;
+  font-size:11px;
+}
+
+/* PAPERS COUNT INPUT */
+.exam-row input{
+  width:45px;
+  padding:4px;
+  font-size:11px;
+}
+
+/* SMALL CLEAN SAVE BUTTON */
+.small-btn{
+  background:#16a34a;
+  color:white;
+  padding:6px 12px;
+  font-size:12px;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+  font-weight:600;
+  transition:0.2s ease;
+  box-shadow:0 2px 6px rgba(0,0,0,0.1);
+}
+
+/* HOVER */
+.small-btn:hover{
+  background:#962104;
+  transform:translateY(-1px);
+}
+
+/* CLICK */
+.small-btn:active{
+  transform:scale(0.96);
+}
+/* SAVE MARKS BUTTON */
+.marks-save-btn{
+  background:#7f1d1d;
+  color:white;
+  padding:8px 16px;
+  font-size:13px;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+  font-weight:600;
+  transition:0.2s ease;
+}
+
+.marks-save-btn:hover{
+  background:#5a1414;
+}
+
+.marks-save-btn:active{
+  transform:scale(0.97);
+}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+  <h2>Exam Panel</h2>
+  <a href="#">Dashboard</a>
+  <a href="#">Analysis</a>
+</div>
+
+<div class="main">
+
+  <div class="topbar">
+    <h2>Exam Entry</h2>
+    <button onclick="save()">Save Marks</button>
+  </div>
+
+  <div class="card">
+    <div class="filters">
+
+      <select id="grade">
+        <option value="">Grade</option>
+        <option>Grade 1</option>
+        <option>Grade 2</option>
+        <option>Grade 3</option>
+        <option>Grade 4</option>
+        <option>Grade 5</option>
+      </select>
+
+      <select id="term">
+        <option>term1</option>
+        <option>term2</option>
+        <option>term3</option>
+      </select>
+
+      <select id="year">
+        <option>2026</option>
+      </select>
+
+      <select id="exam">
+        <option>endterm</option>
+        <option>midterm</option>
+        <option>cat1</option>
+      </select>
+      
+
+      <button onclick="loadData()">Load Students</button>
+
+    </div>
+  </div>
+
+  <div class="card">
+  <h3>Exam Paper Setup</h3>
+
+  <div id="examSetup"></div>
+
+  <!-- SAVE BUTTON (NOW INSIDE SAME BLOCK) -->
+  <div style="margin-top:10px;">
+    <button class="setup-save-btn small-btn" onclick="saveExamSetup()">
+      Save Setup
+    </button>
+  </div>
+
+</div>
+  <div class="card">
+    <div class="table-container">
+      <table>
+        <thead id="thead"></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:flex-end;margin-top:10px;">
+  <button class="marks-save-btn" onclick="save()">
+    Save Marks
+  </button>
+</div>
+
+</div>
+
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<script>
+firebase.initializeApp({
+  databaseURL:"https://schooldb-1826c-default-rtdb.firebaseio.com/"
+});
+
+const db = firebase.database();
+
+let students = [];
+let subjects = [];
+let grading = {};
+let examConfig = {};
+let teacherId = "";
+let role = "";
+let subjectAssignments = [];
+let ctData = {};
+let currentGrade = "";
+
+const admin = localStorage.getItem("admin");
+const teacher = localStorage.getItem("teacher");
+
+if (teacher) {
+  role = "teacher";
+  teacherId = teacher;
+}
+else if (admin) {
+  role = "admin";
+  teacherId = "ADMIN";
+}
+else {
+  role = "guest";
+}
+
+function canAccess(subjectCode){
+
+  if(role === "admin") return true;
+  if(!teacherId) return false;
+
+  const cleanCode = (subjectCode || "").toLowerCase().trim();
+
+  // 🔥 CLASS TEACHER FULL ACCESS
+  if(ctData && ctData.teacherId === teacherId){
+    return true;
+  }
+
+  // 🔥 SUBJECT TEACHER ACCESS
+  return subjectAssignments.some(row => {
+
+    if(!row) return false;
+
+    return (
+      row.teacherId === teacherId &&
+      row.grade === currentGrade &&
+      (row.subjectId || "").toLowerCase().trim().startsWith(cleanCode)
+    );
+
+  });
+}
+
+/* SAFE PAPER CONFIG */
+function getPaperConfig(sub){
+
+  const papers = sub?.papers ?? 1;
+
+  let outOf = Array.isArray(sub?.outOf)
+    ? sub.outOf
+    : [];
+
+  if(outOf.length !== papers){
+    outOf = Array(papers).fill(100);
+  }
+
+  return { papers, outOf };
+}
+function loadExamSetupToUI(){
+
+  subjects.forEach(sub => {
+
+    const config = examConfig[sub.code];
+
+    const papers = config?.papers || 1;
+    const outOf = config?.outOf || Array(papers).fill(100);
+
+    const papersInput = document.getElementById(`papers_${sub.code}`);
+
+    if(papersInput){
+      papersInput.value = papers;
+    }
+
+    let html = "";
+
+    for(let i = 0; i < papers; i++){
+      html += `
+        <input type="number"
+          id="${sub.code}_p${i+1}"
+          value="${outOf[i] || 100}"
+          style="width:70px;margin:2px">
+      `;
+    }
+
+    const box = document.getElementById(`setup_${sub.code}`);
+    if(box) box.innerHTML = html;
+  });
+}
+
+/* LOAD DATA */
+async function loadData(){
+
+  const grade = document.getElementById("grade").value;
+  if(!grade) return alert("Select grade");
+
+  currentGrade = grade; // 🔥 REQUIRED FOR ACCESS CONTROL
+
+  const yearVal = document.getElementById("year").value;
+  const termVal = document.getElementById("term").value;
+  const examVal = document.getElementById("exam").value;
+
+  /* 🔥 LOAD EVERYTHING TOGETHER (FASTER + CLEAN) */
+  const [subSnap, stuSnap, gSnap, exSnap, ctSnap, assignSnap] = await Promise.all([
+    db.ref("learningAreas").once("value"),
+    db.ref("students").once("value"),
+    db.ref("gradingSystem/"+grade).once("value"),
+    db.ref(`examSetup/${yearVal}/${termVal}/${examVal}/${grade}`).once("value"),
+    db.ref(`classTeachers/${grade}`).once("value"),          // 🔥 NEW
+    db.ref("classSubjectTeachers").once("value")              // 🔥 NEW
+  ]);
+
+  /* 🔥 ACCESS CONTROL DATA */
+  ctData = ctSnap.val() || {};
+  subjectAssignments = Object.values(assignSnap.val() || {});
+
+  /* ================= SUBJECTS ================= */
+  subjects = [];
+
+  subSnap.forEach(s => {
+    const d = s.val();
+
+    if ((d.grade || "").toLowerCase() === grade.toLowerCase()) {
+      subjects.push({
+        name: d.name,
+        code: (d.code || "").toLowerCase()
+      });
+    }
+  });
+
+  /* ================= STUDENTS ================= */
+  students = [];
+
+  const all = stuSnap.val() || {};
+
+  Object.keys(all).forEach(id=>{
+    const s = all[id];
+    if(s.grade && s.grade.toLowerCase() === grade.toLowerCase()){
+      students.push({
+        id,
+        name: `${s.firstName||""} ${s.surname||""}`
+      });
+    }
+  });
+
+  /* ================= GRADING ================= */
+  grading = {};
+  const raw = gSnap.val() || {};
+
+  Object.keys(raw).forEach(k=>{
+    grading[k.toLowerCase()] = raw[k];
+  });
+
+  /* ================= EXAM CONFIG ================= */
+  examConfig = exSnap.val() || {};
+
+  // 🔥 STEP 1: render UI FIRST
+  renderExamSetup();
+
+  // 🔥 STEP 2: load config into UI
+  loadExamSetupToUI();
+
+  // 🔥 STEP 3: build table (access control applied there)
+  buildTable();
+
+  // 🔥 STEP 4: load saved marks (with access control)
+  await loadSavedMarks();
+}
+
+/* examSetup */
+function renderExamSetup(){
+
+  let html = `<div class="exam-setup-grid">`;
+
+  const visibleSubjects = getVisibleSubjects();
+
+  visibleSubjects.forEach(sub=>{
+
+    const color = getSubjectColor(sub.code);
+
+    html += `
+      <div class="exam-card"
+        style="
+          border-left:5px solid ${color.border};
+          background:${color.bg};
+        ">
+
+        <div class="exam-title"
+          style="color:${color.text}">
+          ${sub.name}
+        </div>
+
+        <div class="exam-row">
+          Papers:
+          <input type="number" min="1" value="1"
+            id="papers_${sub.code}"
+            style="border:1px solid ${color.border}"
+            onchange="updatePaperInputs('${sub.code}')">
+        </div>
+
+        <div id="setup_${sub.code}" class="paper-inputs"></div>
+
+      </div>
+    `;
+  });
+
+  html += `</div>`;
+
+  document.getElementById("examSetup").innerHTML = html;
+
+  visibleSubjects.forEach(sub=>{
+    updatePaperInputs(sub.code);
+  });
+}
+
+async function saveExamSetup(){
+
+  const grade = document.getElementById("grade").value;
+  const yearVal = document.getElementById("year").value;
+  const termVal = document.getElementById("term").value;
+  const examVal = document.getElementById("exam").value;
+
+  if(!grade || !yearVal || !termVal || !examVal){
+    return alert("Select grade, year, term and exam");
+  }
+
+  let setup = {};
+
+  subjects.forEach(sub => {
+
+    const papers = parseInt(
+      document.getElementById(`papers_${sub.code}`)?.value || 1
+    );
+
+    let outOf = [];
+
+    for(let i = 1; i <= papers; i++){
+      outOf.push(
+        parseFloat(document.getElementById(`${sub.code}_p${i}`)?.value || 100)
+      );
+    }
+
+    setup[sub.code] = {
+      papers,
+      outOf
+    };
+  });
+
+  await db.ref(`examSetup/${yearVal}/${termVal}/${examVal}/${grade}`).set(setup);
+
+  // 🔥 IMPORTANT: update memory immediately
+  examConfig = setup;
+
+  alert("Exam setup saved ✅");
+
+  // 🔥 ONLY rebuild table + keep everything else intact
+  buildTable();
+}
+
+async function loadExamSetup(){
+
+  const grade = document.getElementById("grade").value;
+  const year = document.getElementById("year").value;
+  const term = document.getElementById("term").value;
+  const exam = document.getElementById("exam").value;
+
+  const snap = await db.ref(`examSetup/${year}/${term}/${exam}/${grade}`).once("value");
+
+  examConfig = snap.val() || {};
+
+  // 🔥 USE ONLY VISIBLE SUBJECTS
+  const visibleSubjects = getVisibleSubjects();
+
+  visibleSubjects.forEach(sub => {
+
+    const config = examConfig[sub.code];
+
+    const count = config?.papers || 1;
+
+    const papersInput = document.getElementById(`papers_${sub.code}`);
+    if(papersInput){
+      papersInput.value = count;
+    }
+
+    let html = "";
+
+    for(let i = 0; i < count; i++){
+      const val = config?.outOf?.[i] || 100;
+
+      html += `
+        <input type="number"
+          id="${sub.code}_p${i+1}"
+          value="${val}"
+          style="width:70px;margin:2px">
+      `;
+    }
+
+    const box = document.getElementById(`setup_${sub.code}`);
+    if(box){
+      box.innerHTML = html;
+    }
+
+  });
+}
+
+function updatePaperInputs(code){
+
+  const papersInput = document.getElementById(`papers_${code}`);
+  if(!papersInput) return; // 🔥 safe guard
+
+  const count = parseInt(papersInput.value) || 1;
+
+  const color = getSubjectColor(code); // 🎨 get subject color
+
+  let html = "";
+
+  for(let i = 1; i <= count; i++){
+    html += `
+      <input type="number"
+        placeholder="P${i} Out Of"
+        id="${code}_p${i}"
+        value="100"
+        style="
+          width:90px;
+          margin:2px;
+          background:${color.bg};
+          border:1px solid ${color.border};
+          color:${color.text};
+          font-weight:600;
+        ">
+    `;
+  }
+
+  const box = document.getElementById(`setup_${code}`);
+  if(box){
+    box.innerHTML = html;
+  }
+}
+
+function getExamConfig(sub){
+
+  const code = sub.code;
+  const config = examConfig[code];
+
+  if(config){
+    return {
+      papers: config.papers,
+      outOf: config.outOf
+    };
+  }
+
+  return {
+    papers: 1,
+    outOf: [100]
+  };
+}
+
+function getVisibleSubjects(){
+  if(role === "admin") return subjects;
+
+  return subjects.filter(sub => canAccess(sub.code));
+}
+
+/* BUILD TABLE */
+function buildTable(){
+
+  const visibleSubjects = getVisibleSubjects();
+
+  const configCache = visibleSubjects.map(sub => ({
+    ...sub,
+    config: getExamConfig(sub)
+  }));
+
+  /* ================= HEADER ================= */
+  let head = "<tr><th>Student</th>";
+
+  configCache.forEach(sub => {
+
+    const color = getSubjectColor(sub.code);
+
+    if(!grading[sub.code]){
+      head += `
+        <th class="not-set-header"
+            style="background:#dc2626;color:white">
+          ${sub.name}
+        </th>
+      `;
+    } else {
+
+      for(let i = 0; i < sub.config.papers; i++){
+        head += `
+          <th style="
+            background:${color.border};
+            color:white;
+          ">
+            ${sub.name} P${i+1} (${sub.config.outOf[i]})
+          </th>
+        `;
+      }
+
+      head += `
+        <th style="background:${color.border};color:white">
+          ${sub.name} %
+        </th>
+      `;
+
+      head += `
+        <th style="background:${color.border};color:white">
+          ${sub.name} Grade
+        </th>
+      `;
+    }
+
+  });
+
+  head += "</tr>";
+  thead.innerHTML = head;
+
+  /* ================= BODY ================= */
+  let body = "";
+
+  students.forEach(stu => {
+
+    body += `<tr><td style="text-align:left;font-weight:600">${stu.name}</td>`;
+
+    configCache.forEach(sub => {
+
+      const color = getSubjectColor(sub.code);
+
+      if(!grading[sub.code]){
+        body += `<td class="not-set-cell">Not Set</td>`;
+      } else {
+
+        const config = sub.config;
+        const allowed = canAccess(sub.code);
+
+        for(let i = 0; i < config.papers; i++){
+          body += `
+            <td style="background:${color.bg}">
+              <input type="number" class="mark"
+                id="${stu.id}_${sub.code}_p${i+1}"
+                max="${config.outOf[i]}"
+                ${allowed ? "" : "disabled"}
+                oninput="calculate('${stu.id}','${sub.code}')"
+                style="
+                  width:65px;
+                  text-align:center;
+                  background:${color.bg};
+                  border:1px solid ${color.border};
+                  color:${color.text};
+                  font-weight:600;
+                ">
+            </td>
+          `;
+        }
+
+        body += `
+          <td id="per_${stu.id}_${sub.code}"
+              style="background:${color.bg};font-weight:600"></td>
+        `;
+
+        body += `
+          <td id="g_${stu.id}_${sub.code}"
+              style="background:${color.bg};font-weight:700"></td>
+        `;
+      }
+
+    });
+
+    body += "</tr>";
+  });
+
+  tbody.innerHTML = body;
+}
+
+/* CALCULATE */
+function calculate(id, sub){
+
+  const subject = subjects.find(
+    s => (s.code || "").toLowerCase() === sub.toLowerCase()
+  );
+
+  if(!subject) return;
+
+  const config = getExamConfig(subject);
+
+  let scored = 0;
+  let total = 0;
+
+  for(let i = 0; i < config.papers; i++){
+
+    const input = document.getElementById(`${id}_${sub}_p${i+1}`);
+    const val = parseFloat(input?.value || 0);
+
+    const outOf = config.outOf[i] ?? 0;
+
+    scored += val;
+    total += outOf;
+  }
+
+  const percent = total ? (scored / total) * 100 : 0;
+
+  document.getElementById(`per_${id}_${sub}`).innerText = percent.toFixed(1);
+
+  gradeLive(id, sub, percent);
+  console.log(sub, config);
+}
+
+
+/* GRADE */
+function gradeLive(id, sub, val){
+
+  const rules = grading[sub];
+
+  const box = document.getElementById(`g_${id}_${sub}`);
+
+  if(!rules || !box) return;
+
+  const m = Math.round(val); // 🔥 ONLY FINAL % USED
+
+  const check = r => {
+    const [a,b] = r.split("-").map(Number);
+    return m >= a && m <= b;
+  };
+
+  if(check(rules.EE)) box.innerText = "EE";
+  else if(check(rules.ME)) box.innerText = "ME";
+  else if(check(rules.AE)) box.innerText = "AE";
+  else if(check(rules.BE)) box.innerText = "BE";
+  else box.innerText = "";
+}
+
+/* SAVE */
+async function save(){
+
+  const yearVal = document.getElementById("year").value;
+  const termVal = document.getElementById("term").value;
+  const examVal = document.getElementById("exam").value;
+
+  for(let stu of students){
+
+    let res = {};
+
+    const visibleSubjects = getVisibleSubjects();
+
+visibleSubjects.forEach(sub=>{
+  if(!grading[sub.code]) return;
+
+  // 🔥 BLOCK UNAUTHORIZED SUBJECTS
+  if(!canAccess(sub.code)) return;
+      const config = getExamConfig(sub);
+
+      let total = 0;
+      let scored = 0;
+      let papers = {};
+
+      for(let i=0;i<config.papers;i++){
+
+        const val = parseFloat(
+          document.getElementById(`${stu.id}_${sub.code}_p${i+1}`)?.value || 0
+        );
+
+        papers[`p${i+1}`] = val;
+
+        scored += val;
+        total += config.outOf[i];
+      }
+
+      // 🔥 SAFE NORMALIZATION (/100)
+      const score = total ? (scored / total) * 100 : 0;
+
+      res[sub.code] = {
+        papers,
+        total: scored,
+        outOf: total,
+
+        // 🔥 THIS IS YOUR OFFICIAL GRADE SCORE
+        score: parseFloat(score.toFixed(2)),
+
+        grade: document.getElementById(`g_${stu.id}_${sub.code}`)?.innerText || ""
+      };
+
+    });
+
+    await db.ref(
+      `exams/${yearVal}/${termVal}/${examVal}/results/${stu.id}`
+    ).set(res);
+  }
+
+  alert("Saved ✅");
+}
+
+async function loadSavedMarks(){
+
+  const grade = document.getElementById("grade").value;
+  const year = document.getElementById("year").value;
+  const term = document.getElementById("term").value;
+  const exam = document.getElementById("exam").value;
+
+  const snap = await db.ref(
+    `exams/${year}/${term}/${exam}/results`
+  ).once("value");
+
+  const data = snap.val() || {};
+
+  students.forEach(stu => {
+
+    const stuData = data[stu.id];
+    if(!stuData) return;
+
+    const visibleSubjects = getVisibleSubjects();
+
+visibleSubjects.forEach(sub => {
+      if(!canAccess(sub.code)) return; // 🔥 ADD THIS
+      const subData = stuData[sub.code];
+      if(!subData) return;
+
+      const papers = subData.papers || {};
+
+      // 🔥 LOAD EACH PAPER
+      Object.keys(papers).forEach((pKey, index) => {
+
+        const input = document.getElementById(
+          `${stu.id}_${sub.code}_p${index+1}`
+        );
+
+        if(input){
+          input.value = papers[pKey];
+        }
+      });
+
+      // 🔥 LOAD PERCENT + GRADE
+      const perCell = document.getElementById(`per_${stu.id}_${sub.code}`);
+      const gradeCell = document.getElementById(`g_${stu.id}_${sub.code}`);
+
+      if(perCell){
+        perCell.innerText = (subData.score || 0).toFixed(1);
+      }
+
+      if(gradeCell){
+        gradeCell.innerText = subData.grade || "";
+      }
+
+    });
+
+  });
+
+}
+
+const subjectColorMap = {};
+
+function getSubjectColor(code){
+
+  // already assigned → reuse
+  if(subjectColorMap[code]){
+    return subjectColorMap[code];
+  }
+
+  // collect all visible subjects to assign evenly spaced colors
+  const subjects = getVisibleSubjects().map(s => s.code);
+
+  const index = subjects.indexOf(code);
+  const total = subjects.length;
+
+  // avoid divide-by-zero
+  const step = total > 0 ? Math.floor(360 / total) : 40;
+
+  const hue = (index * step) % 360;
+
+  const color = {
+    bg: `hsl(${hue}, 70%, 94%)`,
+    border: `hsl(${hue}, 70%, 45%)`,
+    text: `hsl(${hue}, 60%, 25%)`
+  };
+
+  subjectColorMap[code] = color;
+
+  return color;
+}
+
+window.loadData = loadData;
+window.save = save;
+</script>
+
+</body>
+</html>

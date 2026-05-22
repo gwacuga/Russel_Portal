@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Student Report</title>
+
+<style>
+body{
+  font-family:Arial;
+  background:#f1f5f9;
+  padding:20px;
+}
+
+.report{
+  position:relative;
+  background:white;
+  padding:20px;
+  padding-bottom:120px;
+  border-radius:10px;
+  margin-bottom:25px;
+  box-shadow:0 2px 8px rgba(0,0,0,0.08);
+}
+
+.header{
+  text-align:center;
+  margin-bottom:20px;
+}
+
+.header h2{
+  margin:0;
+  color:#7f1d1d;
+}
+
+.info-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:10px;
+  margin-bottom:15px;
+}
+
+.info{
+  background:#f8fafc;
+  padding:10px;
+  border-radius:8px;
+  font-size:14px;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  margin-top:15px;
+  font-size:14px;
+}
+
+th,td{
+  border:1px solid #ddd;
+  padding:8px;
+  text-align:center;
+}
+
+th{
+  background:#7f1d1d;
+  color:white;
+}
+
+.left{
+  text-align:left;
+}
+
+.summary{
+  margin-top:15px;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:10px;
+}
+
+.summary-box{
+  background:#f8fafc;
+  padding:12px;
+  border-radius:8px;
+  font-weight:600;
+}
+
+.remarks{
+  margin-top:20px;
+  line-height:1.8;
+}
+
+.signatures{
+  margin-top:40px;
+  display:flex;
+  justify-content:space-between;
+}
+
+.qr-section{
+  position:absolute;
+  right:20px;
+  bottom:20px;
+}
+
+button{
+  padding:10px 15px;
+  border:none;
+  border-radius:6px;
+  background:#1d4ed8;
+  color:white;
+  cursor:pointer;
+  margin-bottom:20px;
+  font-weight:600;
+}
+
+@media print{
+
+  body{
+    background:white;
+    padding:0;
+  }
+
+  button{
+    display:none;
+  }
+
+  .report{
+    box-shadow:none;
+    border:none;
+    page-break-inside:avoid;
+  }
+
+  @page{
+    size:A4 portrait;
+    margin:8mm;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<button onclick="window.print()">Print Report</button>
+
+<div id="reports"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<script>
+firebase.initializeApp({
+  databaseURL:"https://schooldb-1826c-default-rtdb.firebaseio.com/"
+});
+
+const db = firebase.database();
+
+const data =
+  JSON.parse(localStorage.getItem("analysisResults") || "{}");
+
+const list = data.list || [];
+const subjects = data.subjects || [];
+const filters = data.filters || {};
+
+const reportStudent =
+  localStorage.getItem("reportStudent");
+
+/* ================= HELPERS ================= */
+
+function clean(v){
+
+  return (v || "")
+    .toLowerCase()
+    .trim()
+    .split("_")[0];
+}
+
+function getInitials(fullName){
+
+  return (fullName || "")
+    .trim()
+    .split(" ")
+    .filter(n => n.length > 0)
+    .map(n => n[0].toUpperCase())
+    .join("");
+}
+
+function getRemark(mean){
+
+  if(mean >= 80) return "Excellent performance";
+  if(mean >= 65) return "Very good work";
+  if(mean >= 50) return "Good effort";
+  if(mean >= 40) return "Fair, needs improvement";
+
+  return "Needs serious improvement";
+}
+
+function getOverallGrade(mean){
+
+  if(mean >= 80) return "EE";
+  if(mean >= 65) return "ME";
+  if(mean >= 50) return "AE";
+
+  return "BE";
+}
+
+/* ================= TEACHERS ================= */
+
+let classTeacher = "N/A";
+
+async function loadTeachers(){
+
+  const [
+    teacherSnap,
+    classTeacherSnap,
+    classSubjectTeacherSnap
+  ] = await Promise.all([
+
+    db.ref("teachers").once("value"),
+
+    db.ref("classTeachers").once("value"),
+
+    db.ref("classSubjectTeachers").once("value")
+  ]);
+
+  const teachersData =
+    teacherSnap.val() || {};
+
+  const classTeacherData =
+    classTeacherSnap.val() || {};
+
+  const classSubjectTeachers =
+    classSubjectTeacherSnap.val() || {};
+
+  /* ================= TEACHER NAME MAP ================= */
+
+  const teacherNameMap = {};
+
+  Object.values(teachersData).forEach(t => {
+
+    const id =
+      (t.staffId || "")
+      .toLowerCase()
+      .trim();
+
+    const fullName =
+      `${t.firstName || ""}
+       ${t.secondName || ""}
+       ${t.surname || ""}`
+      .replace(/\s+/g, " ")
+      .trim();
+
+    teacherNameMap[id] = {
+
+      full: fullName,
+
+      short: getInitials(fullName)
+    };
+  });
+
+  /* ================= CLASS TEACHER ================= */
+
+  const classTeacherInfo =
+    classTeacherData[filters.grade];
+
+  if(classTeacherInfo){
+
+    const tId =
+      (classTeacherInfo.teacherId || "")
+      .toLowerCase()
+      .trim();
+
+    classTeacher =
+      teacherNameMap[tId]?.short ||
+      tId ||
+      "N/A";
+  }
+
+  /* ================= SUBJECT TEACHERS ================= */
+
+  const subjectTeacherMap = {};
+
+  Object.values(classSubjectTeachers).forEach(a => {
+
+    const key = clean(a.subjectId);
+
+    const teacherId =
+      (a.teacherId || "")
+      .toLowerCase()
+      .trim();
+
+    subjectTeacherMap[key] =
+      teacherNameMap[teacherId]?.short ||
+      teacherId ||
+      "TBA";
+  });
+
+  /* ================= ATTACH TO SUBJECTS ================= */
+
+  subjects.forEach(sub => {
+
+    const key =
+      clean(sub.code || sub.id || sub.name);
+
+    sub.teacher =
+      subjectTeacherMap[key] || "TBA";
+  });
+
+  render();
+}
+
+/* ================= RENDER ================= */
+
+function render(){
+
+  let students = [];
+
+  if(reportStudent === "ALL"){
+
+    students = list;
+
+  }else{
+
+    students =
+      list.filter(s => s.id === reportStudent);
+  }
+
+  let html = "";
+
+  students.forEach(stu => {
+
+    const overallGrade =
+      getOverallGrade(stu.mean);
+
+    html += `
+    <div class="report">
+
+      <div class="header">
+
+        <h2>RUSSEL ACADEMY</h2>
+
+        <h3>Student Academic Report</h3>
+
+        <p>
+          ${filters.grade || ""} |
+          ${filters.term || ""} |
+          ${filters.exam || ""} |
+          ${filters.year || ""}
+        </p>
+
+      </div>
+
+      <div class="info-grid">
+
+        <div class="info">
+          <b>Student Name:</b><br>
+          ${stu.name}
+        </div>
+
+        <div class="info">
+          <b>Admission No:</b><br>
+          ${stu.admNo}
+        </div>
+
+        <div class="info">
+          <b>Overall Position:</b><br>
+          ${stu.rank}
+        </div>
+
+        <div class="info">
+          <b>Class Teacher:</b><br>
+          ${classTeacher}
+        </div>
+
+      </div>
+
+      <table>
+
+        <thead>
+          <tr>
+            <th>Subject</th>
+            <th>Score</th>
+            <th>Grade</th>
+            <th>Position</th>
+            <th>Trend</th>
+            <th>Facilitator</th>
+            <th>Remarks</th>
+          </tr>
+        </thead>
+
+        <tbody>
+    `;
+
+    subjects.forEach(sub => {
+
+      const score =
+        stu.subjectScores[sub.code] || 0;
+
+      let grade = "BE";
+      let remark = "Needs Improvement";
+      let trend = "↔";
+
+      if(score >= 80){
+
+        grade = "EE";
+        remark = "Excellent";
+        trend = "↑";
+
+      }else if(score >= 65){
+
+        grade = "ME";
+        remark = "Very Good";
+
+      }else if(score >= 50){
+
+        grade = "AE";
+        remark = "Good";
+
+      }else if(score < 40){
+
+        trend = "↓";
+      }
+
+      html += `
+        <tr>
+
+          <td class="left">
+            ${sub.name}
+          </td>
+
+          <td>
+            ${score.toFixed(1)}
+          </td>
+
+          <td>
+            ${grade}
+          </td>
+
+          <td>
+            ${stu.subjectPos[sub.code] || "-"}
+          </td>
+
+          <td>
+            ${trend}
+          </td>
+
+          <td>
+            ${sub.teacher || "TBA"}
+          </td>
+
+          <td>
+            ${remark}
+          </td>
+
+        </tr>
+      `;
+    });
+
+    html += `
+        </tbody>
+      </table>
+
+      <div class="summary">
+
+        <div class="summary-box">
+          Total Score:<br>
+          ${stu.total.toFixed(1)}
+        </div>
+
+        <div class="summary-box">
+          Mean Score:<br>
+          ${stu.mean.toFixed(1)}
+        </div>
+
+        <div class="summary-box">
+          Overall Grade:<br>
+          ${overallGrade}
+        </div>
+
+        <div class="summary-box">
+          Position:<br>
+          ${stu.rank}
+        </div>
+
+      </div>
+
+      <div class="remarks">
+        <p>
+    <b>Class Teacher:</b>
+    ${classTeacher}
+  </p>
+
+        <p>
+          <b>Teacher's Remarks:</b>
+          ${getRemark(stu.mean)}
+        </p>
+
+        <p>
+          <b>Principal:</b>
+          ______________________
+        </p>
+
+      </div>
+
+      <div class="signatures">
+
+        <div>
+          ___________________<br>
+          Class Teacher
+        </div>
+
+        <div>
+          ___________________<br>
+          Principal
+        </div>
+
+      </div>
+
+      <div class="qr-section">
+        <div id="qr-${stu.id}"></div>
+      </div>
+
+    </div>
+    `;
+  });
+
+  document.getElementById("reports").innerHTML = html;
+
+  /* ================= QR ================= */
+
+  students.forEach(stu => {
+
+    const verifyData = JSON.stringify({
+
+      student: stu.name,
+
+      admNo: stu.admNo,
+
+      exam: filters.exam,
+
+      term: filters.term,
+
+      year: filters.year
+
+    });
+
+    new QRCode(
+      document.getElementById(`qr-${stu.id}`),
+      {
+        text: verifyData,
+        width:90,
+        height:90
+      }
+    );
+  });
+}
+
+/* ================= START ================= */
+
+loadTeachers();
+</script>
+
+</body>
+</html>

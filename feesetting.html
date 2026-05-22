@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fee Settings</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+body{
+  margin:0;
+  font-family:Poppins;
+  background:#f8fafc;
+}
+
+.topbar{
+  background:#7f1d1d;
+  color:white;
+  padding:15px 20px;
+  font-size:18px;
+  font-weight:600;
+}
+
+.container{
+  max-width:900px;
+  margin:auto;
+  padding:20px;
+}
+
+.card{
+  background:white;
+  padding:20px;
+  border-radius:10px;
+  box-shadow:0 5px 15px rgba(0,0,0,0.05);
+}
+
+h2,h3{
+  color:#7f1d1d;
+}
+
+input, select{
+  width:100%;
+  padding:10px;
+  margin:8px 0;
+  border:1px solid #ddd;
+  border-radius:6px;
+}
+
+.row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+
+button{
+  width:100%;
+  padding:12px;
+  background:#7f1d1d;
+  color:white;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+  margin-top:10px;
+}
+
+button:hover{
+  background:#5a1414;
+}
+
+.total{
+  font-weight:bold;
+  font-size:18px;
+  margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="topbar">
+  Fee Structure Settings
+</div>
+
+<div class="container">
+
+<div class="card">
+
+  <h2>Create Fee Structure</h2>
+
+  <!-- Grade + Term -->
+  <div class="row">
+    <select id="grade">
+      <option value="">Select Grade</option>
+      <option>Grade 1</option>
+      <option>Grade 2</option>
+      <option>Grade 3</option>
+      <option>Grade 4</option>
+      <option>Grade 5</option>
+      <option>Grade 6</option>
+      <option>Grade 7</option>
+      <option>Grade 8</option>
+      <option>Grade 9</option>
+    </select>
+
+    <select id="term">
+      <option value="">Select Term</option>
+      <option>Term 1</option>
+      <option>Term 2</option>
+      <option>Term 3</option>
+    </select>
+  </div>
+
+  <input type="text" id="year" placeholder="Academic Year (e.g. 2026)">
+
+  <h3>Fee Breakdown</h3>
+
+  <input type="number" id="tuition" placeholder="Tuition Fee">
+  <input type="number" id="lunch" placeholder="Lunch Fee">
+  <input type="number" id="transport" placeholder="Transport Fee">
+  <input type="number" id="other" placeholder="Other Fees">
+
+  <div class="total">
+    Total: <span id="total">0</span>
+  </div>
+
+  <button onclick="saveFeeStructure()">Save Fee Structure</button>
+  <hr>
+
+<h3>Existing Students</h3>
+
+<button onclick="assignFeesToAllStudents()">
+  Assign Fees to All Existing Students
+</button>
+
+</div>
+</div>
+
+<!-- FIREBASE -->
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+<script>
+firebase.initializeApp({
+  databaseURL: "https://schooldb-1826c-default-rtdb.firebaseio.com/"
+});
+
+const db = firebase.database();
+
+/* AUTO TOTAL */
+const fields = ["tuition","lunch","transport","other"];
+
+fields.forEach(id=>{
+  document.getElementById(id).addEventListener("input", calculateTotal);
+});
+
+function calculateTotal(){
+  let total = 0;
+
+  fields.forEach(id=>{
+    total += Number(document.getElementById(id).value || 0);
+  });
+
+  document.getElementById("total").innerText = total;
+}
+
+/* SAVE TO FIREBASE */
+function saveFeeStructure(){
+
+  const grade = document.getElementById("grade").value;
+  const term = document.getElementById("term").value;
+  const year = document.getElementById("year").value;
+
+  const tuition = Number(document.getElementById("tuition").value || 0);
+  const lunch = Number(document.getElementById("lunch").value || 0);
+  const transport = Number(document.getElementById("transport").value || 0);
+  const other = Number(document.getElementById("other").value || 0);
+  const total = Number(document.getElementById("total").innerText);
+
+  if(!grade || !term || !year){
+    alert("Please select Grade, Term and Year");
+    return;
+  }
+
+  const data = {
+    tuition,
+    lunch,
+    transport,
+    other,
+    total
+  };
+
+  db.ref("feeStructures/" + grade + "/" + term + "/" + year)
+    .set(data)
+    .then(()=>{
+      alert("Fee structure saved successfully!");
+    })
+    .catch(err=>{
+      console.error(err);
+      alert("Error saving fee structure");
+    });
+}
+
+function assignFeesToAllStudents(){
+
+  const grade = document.getElementById("grade").value;
+  const term = document.getElementById("term").value;
+  const year = document.getElementById("year").value;
+
+  if(!term || !year){
+    alert("Select Term and Year first");
+    return;
+  }
+
+  db.ref("students").once("value").then(snapshot => {
+
+    const students = snapshot.val();
+
+    if(!students){
+      alert("No students found");
+      return;
+    }
+
+    let count = 0;
+
+    Object.keys(students).forEach(studentId => {
+
+      const student = students[studentId];
+
+      // If grade selected, only apply to that grade
+      if(grade && student.grade !== grade) return;
+
+      const feePath = `feeStructures/${student.grade}/${term}/${year}`;
+
+      db.ref(feePath).once("value").then(feeSnap => {
+
+        if(!feeSnap.exists()) return;
+
+        const fee = feeSnap.val();
+
+        const studentFee = {
+          grade: student.grade,
+          term,
+          year,
+
+          tuition: fee.tuition || 0,
+          lunch: fee.lunch || 0,
+          transport: fee.transport || 0,
+          other: fee.other || 0,
+
+          total: fee.total || 0,
+          paid: 0,
+          balance: fee.total || 0
+        };
+
+        db.ref(`studentFees/${studentId}/${year}/${term}`)
+          .set(studentFee);
+
+      });
+
+      count++;
+
+    });
+
+    alert("Fee assigned to existing students!");
+
+  });
+
+}
+
+</script>
+
+</body>
+</html>

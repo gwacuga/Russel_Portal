@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Class Register</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+body{
+  font-family:Poppins;
+  margin:0;
+  background:#f1f5f9;
+}
+
+/* HEADER */
+header{
+  background:#7f1d1d;
+  color:white;
+  padding:15px;
+  text-align:center;
+}
+
+/* TOPBAR */
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  padding:10px;
+  background:white;
+  box-shadow:0 3px 10px rgba(0,0,0,0.1);
+  flex-wrap:wrap;
+  gap:10px;
+}
+
+button{
+  padding:8px 12px;
+  border:none;
+  background:#7f1d1d;
+  color:white;
+  border-radius:6px;
+  cursor:pointer;
+}
+
+/* PRINT HEADER */
+.print-header{
+  text-align:center;
+  margin-top:8px;
+}
+
+.print-header h2{
+  margin:0;
+  font-size:16px;
+}
+
+.print-header h3{
+  margin:2px 0;
+  font-size:14px;
+}
+
+.info{
+  display:flex;
+  justify-content:space-between;
+  font-size:11px;
+  margin-top:5px;
+  flex-wrap:wrap;
+}
+
+/* TABLE */
+table{
+  width:100%;
+  border-collapse:collapse;
+  table-layout:fixed;
+  background:white;
+  margin-top:10px;
+}
+
+/* HEADERS */
+th{
+  background:#e2e8f0;
+  font-size:12px;
+  border:1px solid #cbd5e1;
+  padding:6px;
+  text-align:center;
+}
+
+/* CELLS */
+td{
+  border:1px solid #cbd5e1;
+  font-size:12px;
+  padding:6px;
+}
+
+/* COLUMN WIDTHS */
+th:nth-child(1), td:nth-child(1){ width:40px; text-align:center; }
+th:nth-child(2), td:nth-child(2){ width:200px; }
+th:nth-child(3), td:nth-child(3){ width:120px; }
+th:nth-child(n+4), td:nth-child(n+4){ width:60px; text-align:center; }
+
+/* PRINT */
+@page{
+  size:A4 portrait;
+  margin:10mm;
+}
+
+@media print{
+  header, .topbar{
+    display:none !important;
+  }
+
+  body{
+    background:white;
+  }
+
+  th, td{
+    border:1px solid #000;
+  }
+}
+
+/* SIMPLE MOBILE FIX ONLY */
+@media(max-width:600px){
+  .topbar{
+    flex-direction:column;
+  }
+
+  button{
+    width:100%;
+  }
+
+  .info{
+    flex-direction:column;
+    text-align:center;
+  }
+}
+.back-btn{
+  display:none;
+  position:fixed;
+  top:8px;
+  left:8px;
+  width:32px;
+  height:32px;
+  border-radius:50%;
+  background:#7f1d1d;
+  color:white;
+  border:none;
+  font-size:16px;
+  cursor:pointer;
+  z-index:9999;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  opacity:0.9;
+}
+
+/* mobile only */
+@media(max-width:768px){
+  .back-btn{
+    display:flex;
+  }
+}
+</style>
+</head>
+
+<body>
+<button class="back-btn" onclick="goBack()">←</button>
+
+<header>
+  <h1 id="title">Class Register</h1>
+</header>
+
+<div class="topbar">
+  <div>Class Register</div>
+ <button onclick="smartPrint()">🖨 Print</button>
+</div>
+
+
+<!-- PRINT HEADER -->
+<div class="print-header">
+  <h2>RUSSEL ACADEMY</h2>
+  <h3>Class Register</h3>
+
+  <div class="info">
+    <p><b>Grade:</b> <span id="gradeText"></span></p>
+    <p><b>Term:</b> __________</p>
+    <p><b>Date:</b> __________</p>
+    <p><b>Teacher:</b> __________</p>
+  </div>
+</div>
+
+<!-- TABLE -->
+ 
+<table>
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Student Name</th>
+      <th>ADM No</th>
+      <th>A</th>
+      <th>B</th>
+      <th>C</th>
+      <th>D</th>
+      <th>E</th>
+    </tr>
+  </thead>
+ 
+
+  <tbody id="tableBody"></tbody>
+</table>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<script>
+firebase.initializeApp({
+  databaseURL: "https://schooldb-1826c-default-rtdb.firebaseio.com/"
+});
+
+const db = firebase.database();
+
+const grade = new URLSearchParams(window.location.search).get("grade");
+
+document.getElementById("title").innerText = grade + " Class Register";
+document.getElementById("gradeText").innerText = grade;
+
+let students = [];
+
+db.ref("students").on("value", snap => {
+
+  students = [];
+
+  snap.forEach(studentSnap => {
+
+    const node = studentSnap.val() || {};
+
+    // CASE 1: direct student object
+    if(node.grade){
+      if(matchGrade(node.grade)){
+        students.push(node);
+      }
+    }
+
+    // CASE 2: nested years
+    Object.keys(node).forEach(key => {
+
+      const child = node[key];
+
+      if(
+        child &&
+        typeof child === "object" &&
+        child.grade &&
+        matchGrade(child.grade)
+      ){
+        students.push(child);
+      }
+
+    });
+
+  });
+
+  render();
+});
+
+function matchGrade(g){
+  return (g || "").trim().toLowerCase() ===
+         (grade || "").trim().toLowerCase();
+}
+
+/* ONLY REAL STUDENTS */
+function render(){
+  const body = document.getElementById("tableBody");
+  body.innerHTML = "";
+
+  if(students.length === 0){
+    body.innerHTML = `
+      <tr>
+        <td colspan="8" style="text-align:center;">No students found</td>
+      </tr>
+    `;
+    return;
+  }
+
+  students.forEach((s, i) => {
+
+    body.innerHTML += `
+      <tr>
+        <td>${i+1}</td>
+        <td>${s.firstName || ""} ${s.secondName || ""} ${s.surname || ""}</td>
+        <td>${s.admissionNo || ""}</td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td></td>
+      </tr>
+    `;
+  });
+}
+function smartPrint(){
+
+  const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+  // fallback if grade is null
+  let gradeName = grade || "Class";
+
+  // clean spaces (just in case)
+  gradeName = gradeName.trim();
+
+  if(isMobile){
+    const element = document.body;
+
+    const opt = {
+      margin: 0.3,
+      filename: gradeName + " Register.pdf", // 🏷 dynamic filename
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { scale: 2 },
+      jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+    };
+
+    html2pdf().set(opt).from(element).save();
+
+  } else {
+    window.print();
+  }
+}
+function goBack(){
+  if(document.referrer){
+    history.back();
+  } else {
+    // fallback if opened directly
+    window.location.href = "class_list.html";
+  }
+}
+</script>
+
+</body>
+</html>

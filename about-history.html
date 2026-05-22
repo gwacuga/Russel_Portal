@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About Us - Russel Academy</title>
+
+<!-- PREMIUM FONTS -->
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+
+:root{
+  --primary:#7f1d1d;
+  --accent:#facc15;
+  --text:#1f2937;
+  --muted:#6b7280;
+  --bg:#fff7ed;
+  --card:#ffffff;
+}
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+body{
+  font-family:'Inter',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  line-height:1.7;
+}
+
+/* NAV */
+nav{
+  background:var(--primary);
+  color:white;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:16px 40px;
+  position:sticky;
+  top:0;
+  z-index:1000;
+  box-shadow:0 6px 20px rgba(0,0,0,0.15);
+}
+
+.logo{
+  font-family:'Playfair Display',serif;
+  font-size:22px;
+  font-weight:700;
+}
+
+.menu{
+  display:flex;
+  list-style:none;
+  gap:18px;
+}
+
+.menu a{
+  color:white;
+  text-decoration:none;
+  font-size:14px;
+  font-weight:500;
+}
+
+/* HERO */
+.hero{
+  height:45vh;
+  background:
+    linear-gradient(rgba(0,0,0,0.65),rgba(0,0,0,0.65)),
+    url('https://images.unsplash.com/photo-1523050854058-8df90110c9f1')
+    center/cover no-repeat;
+
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  color:white;
+  padding:20px;
+}
+
+.hero h1{
+  font-family:'Playfair Display',serif;
+  font-size:50px;
+}
+
+.hero p{
+  color:var(--accent);
+  margin-top:8px;
+}
+
+/* SECTION NAV */
+.subnav{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:10px;
+  background:white;
+  padding:15px;
+  box-shadow:0 4px 15px rgba(0,0,0,0.05);
+}
+
+.subnav a{
+  padding:8px 14px;
+  border-radius:20px;
+  background:#f3f4f6;
+  color:var(--text);
+  font-size:13px;
+  transition:0.3s;
+}
+
+.subnav a:hover{
+  background:var(--primary);
+  color:white;
+}
+
+/* CONTENT */
+.container{
+  max-width:1050px;
+  margin:auto;
+  padding:60px 20px;
+}
+
+.section{
+  margin-bottom:50px;
+}
+
+.section h2{
+  font-family:'Playfair Display',serif;
+  font-size:28px;
+  color:var(--primary);
+  margin-bottom:15px;
+}
+
+.card{
+  background:var(--card);
+  padding:25px;
+  border-radius:18px;
+  box-shadow:0 10px 30px rgba(0,0,0,0.08);
+  margin-top:15px;
+}
+
+.card p{
+  color:var(--muted);
+}
+
+/* LEADERSHIP */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:20px;
+}
+
+.profile{
+  background:white;
+  padding:20px;
+  border-radius:16px;
+  text-align:center;
+  box-shadow:0 8px 25px rgba(0,0,0,0.08);
+  transition:0.3s;
+}
+
+.profile:hover{
+  transform:translateY(-5px);
+}
+
+.avatar{
+  width:80px;
+  height:80px;
+  border-radius:50%;
+  background:#ddd;
+  margin:auto;
+  margin-bottom:10px;
+}
+
+.profile h3{
+  color:var(--primary);
+  font-size:16px;
+}
+
+/* FACILITIES */
+.facilities{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:20px;
+}
+
+.facility{
+  background:white;
+  padding:20px;
+  border-radius:16px;
+  box-shadow:0 8px 25px rgba(0,0,0,0.08);
+  transition:0.3s;
+}
+
+.facility:hover{
+  transform:translateY(-5px);
+}
+
+footer{
+  background:#78350f;
+  color:white;
+  text-align:center;
+  padding:20px;
+}
+
+@media(max-width:900px){
+  .hero h1{font-size:32px;}
+  nav{flex-direction:column;gap:10px;text-align:center;}
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Russel Academy</div>
+  <ul class="menu">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="about-history.html">About</a></li>
+    <li><a href="curriculum.html">Academics</a></li>
+    <li><a href="apply.html">Admissions</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div>
+    <h1>About Us</h1>
+    <p>Excellence • Discipline • Innovation</p>
+  </div>
+</section>
+
+<!-- SUB NAV -->
+<div class="subnav">
+  <a href="#history">Our History</a>
+  <a href="#mission">Mission</a>
+  <a href="#vision">Vision</a>
+  <a href="#leadership">Leadership</a>
+  <a href="#facilities">Facilities</a>
+</div>
+
+<!-- CONTENT -->
+<div class="container">
+
+  <!-- HISTORY -->
+  <div class="section" id="history">
+    <h2>Our History</h2>
+    <div class="card">
+      Russel Academy was established with a vision to provide quality education,
+      discipline, and holistic development. Over the years, it has grown into a
+      respected institution known for academic excellence and strong values.
+    </div>
+  </div>
+
+  <!-- MISSION -->
+  <div class="section" id="mission">
+    <h2>Mission</h2>
+    <div class="card">
+      To nurture disciplined, confident, and academically strong learners who are
+      prepared for global opportunities and leadership roles.
+    </div>
+  </div>
+
+  <!-- VISION -->
+  <div class="section" id="vision">
+    <h2>Vision</h2>
+    <div class="card">
+      To be a leading institution of excellence in education, innovation, and character development.
+    </div>
+  </div>
+
+  <!-- LEADERSHIP -->
+  <div class="section" id="leadership">
+    <h2>Leadership</h2>
+
+    <div class="grid">
+
+      <div class="profile">
+        <div class="avatar"></div>
+        <h3>Principal</h3>
+        <p>School Head</p>
+      </div>
+
+      <div class="profile">
+        <div class="avatar"></div>
+        <h3>Deputy Principal</h3>
+        <p>Academics</p>
+      </div>
+
+      <div class="profile">
+        <div class="avatar"></div>
+        <h3>HOD Sciences</h3>
+        <p>Science Department</p>
+      </div>
+
+      <div class="profile">
+        <div class="avatar"></div>
+        <h3>HOD Languages</h3>
+        <p>Languages Department</p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- FACILITIES -->
+  <div class="section" id="facilities">
+    <h2>Facilities</h2>
+
+    <div class="facilities">
+
+      <div class="facility">Modern Classrooms</div>
+      <div class="facility">Science Laboratories</div>
+      <div class="facility">Computer Lab</div>
+      <div class="facility">Library</div>
+      <div class="facility">Sports Ground</div>
+      <div class="facility">Boarding Facilities</div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer>
+  © 2026 Russel Academy. All rights reserved.
+</footer>
+
+</body>
+</html>

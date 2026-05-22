@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Academics - Russel Academy</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+
+:root{
+  --primary:#7f1d1d;
+  --accent:#facc15;
+  --text:#1f2937;
+  --muted:#6b7280;
+  --bg:#fff7ed;
+  --card:#ffffff;
+}
+
+/* RESET */
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+body{
+  font-family:'Inter',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  line-height:1.7;
+}
+
+/* NAV */
+nav{
+  background:var(--primary);
+  color:white;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:16px 40px;
+  position:sticky;
+  top:0;
+  z-index:1000;
+  flex-wrap:wrap;
+  gap:10px;
+}
+
+.logo{
+  font-family:'Playfair Display',serif;
+  font-size:22px;
+  font-weight:700;
+}
+
+/* MENU */
+.menu{
+  display:flex;
+  list-style:none;
+  gap:18px;
+  flex-wrap:wrap;
+}
+
+.menu a{
+  color:white;
+  text-decoration:none;
+  font-size:14px;
+  font-weight:500;
+  padding:6px 8px;
+}
+
+/* HERO */
+.hero{
+  min-height:40vh;
+  background:
+    linear-gradient(rgba(0,0,0,0.65),rgba(0,0,0,0.65)),
+    url('https://images.unsplash.com/photo-1523240795612-9a054b0db644')
+    center/cover no-repeat;
+
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  color:white;
+  padding:40px 20px;
+}
+
+.hero h1{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(28px,5vw,48px);
+}
+
+.hero p{
+  color:var(--accent);
+  margin-top:8px;
+  font-size:clamp(13px,2.5vw,16px);
+}
+
+/* SUBNAV */
+.subnav{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:8px;
+  background:white;
+  padding:12px;
+  box-shadow:0 4px 15px rgba(0,0,0,0.05);
+}
+
+.subnav a{
+  padding:8px 12px;
+  border-radius:20px;
+  background:#f3f4f6;
+  color:var(--text);
+  font-size:13px;
+  text-decoration:none;
+  transition:0.3s;
+}
+
+.subnav a:hover{
+  background:var(--primary);
+  color:white;
+}
+
+/* CONTAINER */
+.container{
+  max-width:1100px;
+  margin:auto;
+  padding:50px 15px;
+}
+
+/* SECTIONS */
+.section{
+  margin-bottom:50px;
+}
+
+.section h2{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(20px,4vw,28px);
+  color:var(--primary);
+  margin-bottom:15px;
+}
+
+/* CARD */
+.card{
+  background:white;
+  padding:20px;
+  border-radius:16px;
+  box-shadow:0 10px 25px rgba(0,0,0,0.08);
+  margin-top:12px;
+  font-size:15px;
+  color:var(--muted);
+}
+
+/* GRID (IMPORTANT RESPONSIVE FIX) */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:15px;
+  margin-top:15px;
+}
+
+/* BOX */
+.box{
+  background:white;
+  padding:18px;
+  border-radius:14px;
+  box-shadow:0 8px 20px rgba(0,0,0,0.08);
+  transition:0.3s;
+}
+
+.box:hover{
+  transform:translateY(-5px);
+}
+
+.box h3{
+  color:var(--primary);
+  margin-bottom:6px;
+  font-size:16px;
+}
+
+.box p{
+  font-size:14px;
+  color:var(--muted);
+}
+
+/* FOOTER */
+footer{
+  background:#78350f;
+  color:white;
+  text-align:center;
+  padding:20px;
+  font-size:14px;
+}
+
+/* =========================
+   MOBILE OPTIMIZATION
+========================= */
+@media(max-width:768px){
+
+  nav{
+    flex-direction:column;
+    align-items:center;
+    text-align:center;
+    padding:12px;
+  }
+
+  .menu{
+    justify-content:center;
+    gap:10px;
+  }
+
+  .menu a{
+    font-size:13px;
+  }
+
+  .container{
+    padding:35px 12px;
+  }
+
+  .card{
+    padding:16px;
+  }
+
+  .box{
+    padding:16px;
+  }
+
+}
+
+/* SMALL PHONES */
+@media(max-width:480px){
+
+  .subnav{
+    gap:6px;
+  }
+
+  .subnav a{
+    font-size:12px;
+    padding:6px 10px;
+  }
+
+  .hero{
+    padding:30px 15px;
+  }
+
+  .menu{
+    flex-direction:column;
+    gap:6px;
+  }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Russel Academy</div>
+
+  <ul class="menu">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="about-history.html">About</a></li>
+    <li><a href="academics.html">Academics</a></li>
+    <li><a href="apply.html">Admissions</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div>
+    <h1>Academics</h1>
+    <p>Curriculum • Departments • Learning Areas</p>
+  </div>
+</section>
+
+<!-- SUBNAV -->
+<div class="subnav">
+  <a href="#curriculum">Curriculum</a>
+  <a href="#departments">Departments</a>
+  <a href="#learning">Learning Areas</a>
+</div>
+
+<!-- CONTENT -->
+<div class="container">
+
+  <!-- CURRICULUM -->
+  <div class="section" id="curriculum">
+    <h2>Curriculum</h2>
+    <div class="card">
+      Our curriculum is designed to build knowledge, skills, discipline, and creativity for lifelong success.
+    </div>
+
+    <div class="grid">
+
+      <div class="box">
+        <h3>Lower School</h3>
+        <p>Basic foundation in literacy, numeracy, and life skills.</p>
+      </div>
+
+      <div class="box">
+        <h3>Middle School</h3>
+        <p>Subject development and deeper conceptual learning.</p>
+      </div>
+
+      <div class="box">
+        <h3>Upper School</h3>
+        <p>Advanced preparation for exams and career pathways.</p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- DEPARTMENTS -->
+  <div class="section" id="departments">
+    <h2>Departments</h2>
+
+    <div class="grid">
+
+      <div class="box">
+        <h3>Science</h3>
+        <p>Physics, Chemistry, Biology & practical labs.</p>
+      </div>
+
+      <div class="box">
+        <h3>Languages</h3>
+        <p>English, Kiswahili and communication skills.</p>
+      </div>
+
+      <div class="box">
+        <h3>Mathematics</h3>
+        <p>Problem solving and logical reasoning.</p>
+      </div>
+
+      <div class="box">
+        <h3>Humanities</h3>
+        <p>History, Geography and Social Studies.</p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- LEARNING -->
+  <div class="section" id="learning">
+    <h2>Learning Areas</h2>
+
+    <div class="grid">
+
+      <div class="box">
+        <h3>STEM</h3>
+        <p>Science, Technology, Engineering & Math.</p>
+      </div>
+
+      <div class="box">
+        <h3>Arts</h3>
+        <p>Music, drama, drawing and creativity.</p>
+      </div>
+
+      <div class="box">
+        <h3>Sports</h3>
+        <p>Physical education and talent development.</p>
+      </div>
+
+      <div class="box">
+        <h3>Life Skills</h3>
+        <p>Leadership, discipline and personal growth.</p>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer>
+  © 2026 Russel Academy. All rights reserved.
+</footer>
+
+</body>
+</html>

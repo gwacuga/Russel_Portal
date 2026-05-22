@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exam Entry - Russel Academy</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Poppins,sans-serif;}
+
+body{
+  background:#f1f5f9;
+  display:flex;
+  min-height:100vh;
+}
+
+/* SIDEBAR */
+.sidebar{
+  width:240px;
+  background:#7f1d1d;
+  color:white;
+  padding:20px;
+}
+.sidebar h2{text-align:center;margin-bottom:20px;}
+.sidebar a{
+  display:block;
+  padding:10px;
+  color:white;
+  text-decoration:none;
+  border-radius:6px;
+  margin:5px 0;
+}
+.sidebar a:hover{background:#facc15;color:black;}
+
+/* MAIN */
+.main{
+  flex:1;
+  padding:20px;
+}
+
+/* TOPBAR */
+.topbar{
+  background:white;
+  padding:15px 20px;
+  border-radius:12px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  box-shadow:0 4px 12px rgba(0,0,0,0.08);
+  margin-bottom:15px;
+}
+
+.topbar h2{font-size:20px;}
+
+/* CARDS */
+.card{
+  background:white;
+  padding:15px;
+  border-radius:12px;
+  box-shadow:0 4px 12px rgba(0,0,0,0.08);
+  margin-top:15px;
+}
+
+/* FORM */
+.filters{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+}
+
+select,input{
+  padding:10px;
+  border-radius:6px;
+  border:1px solid #ddd;
+}
+
+/* BUTTON */
+button{
+  padding:10px 15px;
+  border:none;
+  border-radius:6px;
+  background:#7f1d1d;
+  color:white;
+  cursor:pointer;
+}
+button:hover{background:#5a1414;}
+
+/* TABLE */
+.table-container{
+  overflow:auto;
+  margin-top:10px;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  min-width:600px;
+}
+
+th,td{
+  padding:10px;
+  border-bottom:1px solid #ddd;
+  text-align:left;
+}
+
+th{
+  background:#7f1d1d;
+  color:white;
+  position:sticky;
+  top:0;
+}
+
+.not-set-header{
+  background:#dc2626 !important;
+  color:white;
+  font-size:12px;
+  line-height:1.2;
+}
+
+.not-set-cell{
+  background:#fee2e2;
+  color:#b91c1c;
+  font-size:11px;
+  font-weight:500;
+  text-align:center;
+  white-space:nowrap;
+}
+
+/* INPUT CELL */
+.input-cell{
+  display:flex;
+  gap:6px;
+  align-items:center;
+}
+
+.input-cell input{
+  width:60px;
+}
+
+/* MOBILE */
+@media(max-width:900px){
+  body{flex-direction:column;}
+  .sidebar{width:100%;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+  <h2>Exam Panel</h2>
+  <a href="#">Dashboard</a>
+  <a href="#">Analysis</a>
+</div>
+
+<div class="main">
+
+  <div class="topbar">
+    <h2>Exam Entry</h2>
+    <button onclick="save()">Save Marks</button>
+  </div>
+
+  <div class="card">
+    <div class="filters">
+      <select id="grade">
+        <option value="">Grade</option>
+        <option>Ground</option>
+    <option>Grade 1</option>
+    <option>Grade 2</option>
+    <option>Grade 3</option>
+    <option>Grade 4</option>
+    <option>Grade 5</option>
+    <option>Grade 6</option>
+    <option>Grade 7</option>
+    <option>Grade 8</option>
+    <option>Grade 9</option>
+    <option>Grade 10</option>
+    <option>Grade 11</option>
+    <option>Grade 12</option>
+      </select>
+
+      <select id="term">
+        <option>term1</option>
+      </select>
+
+      <select id="year">
+        <option>2026</option>
+      </select>
+
+      <select id="exam">
+        <option>endterm</option>
+      </select>
+
+      <button onclick="loadData()">Load Students</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="table-container">
+      <table>
+        <thead id="thead"></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<script>
+firebase.initializeApp({
+  databaseURL: "https://schooldb-1826c-default-rtdb.firebaseio.com/"
+});
+
+const db = firebase.database();
+
+let students = [];
+let subjects = [];
+let grading = {};
+let currentGrade = "";
+
+/* LOAD DATA */
+async function loadData(){
+
+  const grade = document.getElementById("grade").value;
+  currentGrade = grade;
+
+  /* SUBJECTS */
+  const subSnap = await db.ref("learningAreas").once("value");
+  subjects = [];
+
+  subSnap.forEach(s=>{
+    const d = s.val();
+    if(d.grade === grade){
+      subjects.push({
+        name: d.name,
+        code: (d.code || "").toLowerCase()
+      });
+    }
+  });
+
+  /* STUDENTS */
+const stuSnap = await db.ref("students").once("value");
+const all = stuSnap.val() || {};
+students = [];
+
+Object.keys(all).forEach(id => {
+
+  const node = all[id];
+
+  // CASE 1: Direct student object
+  if(node && node.grade){
+    if(matchGrade(node.grade, grade)){
+      students.push({
+        id,
+        name: fullName(node)
+      });
+    }
+  }
+
+  // CASE 2: Nested yearly records
+  Object.keys(node || {}).forEach(key => {
+
+    const child = node[key];
+
+    if(
+      child &&
+      typeof child === "object" &&
+      child.grade &&
+      matchGrade(child.grade, grade)
+    ){
+      students.push({
+        id,
+        name: fullName(child)
+      });
+    }
+
+  });
+
+});
+
+function matchGrade(a,b){
+  return (a || "").trim().toLowerCase() ===
+         (b || "").trim().toLowerCase();
+}
+
+function fullName(s){
+  return [
+    s.firstName || "",
+    s.secondName || "",
+    s.surname || ""
+  ].join(" ").replace(/\s+/g," ").trim();
+}
+
+  /* GRADING */
+  const gSnap = await db.ref("gradingSystem/"+grade).once("value");
+  const raw = gSnap.val() || {};
+
+  grading = {};
+  Object.keys(raw).forEach(k=>{
+    grading[k.toLowerCase()] = raw[k];
+  });
+
+  buildTable();
+}
+
+/* BUILD TABLE */
+function buildTable(){
+
+  let head = "<tr><th>Student</th>";
+
+  subjects.forEach(sub=>{
+    if(!grading[sub.code]){
+      head += `<th class="not-set-header">
+          ${sub.name}<br><small>Grading not set</small>
+        </th>`;
+    }else{
+      head += `<th>${sub.name}</th>`;
+    }
+  });
+
+  head += "</tr>";
+  document.getElementById("thead").innerHTML = head;
+
+  let body = "";
+
+  students.forEach(stu=>{
+
+    body += `<tr><td>${stu.name}</td>`;
+
+    subjects.forEach(sub=>{
+
+      if(!grading[sub.code]){
+        body += `<td class="not-set-cell">Not Set</td>`;
+      }else{
+        body += `
+        <td>
+          <div class="input-cell">
+            <input type="number"
+              id="${stu.id}_${sub.code}"
+              oninput="gradeLive('${stu.id}','${sub.code}',this.value)">
+            <span id="g_${stu.id}_${sub.code}"></span>
+          </div>
+        </td>`;
+      }
+
+    });
+
+    body += "</tr>";
+  });
+
+  document.getElementById("tbody").innerHTML = body;
+}
+
+/* LIVE GRADE */
+function gradeLive(id, sub, val){
+
+  const box = document.getElementById(`g_${id}_${sub}`);
+
+  if(!val){ box.innerText=""; return; }
+
+  const rules = grading[sub];
+  if(!rules){ box.innerText="⚠"; return; }
+
+  const m = parseInt(val);
+
+  const check = r=>{
+    const [a,b]=r.split("-").map(x=>+x.trim());
+    return m>=a && m<=b;
+  }
+
+  if(check(rules.EE)) box.innerText="EE";
+  else if(check(rules.ME)) box.innerText="ME";
+  else if(check(rules.AE)) box.innerText="AE";
+  else if(check(rules.BE)) box.innerText="BE";
+}
+
+/* SAVE */
+async function save(){
+
+  const year = document.getElementById("year").value;
+  const term = document.getElementById("term").value;
+  const exam = document.getElementById("exam").value;
+
+  for(let stu of students){
+
+    let res = {};
+
+    subjects.forEach(sub=>{
+
+      if(!grading[sub.code]) return;
+
+      const val = document.getElementById(`${stu.id}_${sub.code}`)?.value;
+
+      if(val){
+        const grade = document.getElementById(`g_${stu.id}_${sub.code}`).innerText;
+
+        res[sub.code] = {
+          mark: parseInt(val),
+          grade
+        };
+      }
+    });
+
+    await db.ref(`exams/${year}/${term}/${exam}/results/${stu.id}`).set(res);
+  }
+
+  alert("Saved successfully ✅");
+}
+
+/* GLOBAL */
+window.loadData = loadData;
+window.save = save;
+window.gradeLive = gradeLive;
+
+</script>
+
+</body>
+</html>

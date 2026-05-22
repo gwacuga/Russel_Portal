@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Add Student - Russel Academy</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+body {
+  margin:0;
+  font-family:'Poppins',sans-serif;
+  background:linear-gradient(135deg,#7f1d1d,#3f0d0d);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:100vh;
+}
+
+.card {
+  width:450px;
+  background:white;
+  padding:25px;
+  border-radius:14px;
+  box-shadow:0 20px 50px rgba(0,0,0,0.3);
+  border-top:5px solid #facc15;
+}
+
+h2 {
+  text-align:center;
+  color:#7f1d1d;
+}
+
+input, select {
+  width:100%;
+  padding:10px;
+  margin:6px 0;
+  border:1px solid #ddd;
+  border-radius:8px;
+  outline:none;
+}
+
+button {
+  width:100%;
+  padding:12px;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+  background:linear-gradient(135deg,#7f1d1d,#3f0d0d);
+  color:white;
+  font-weight:500;
+  margin-top:8px;
+}
+
+button:hover {
+  background:#5a1414;
+}
+
+small {
+  display:block;
+  text-align:center;
+  margin-top:10px;
+}
+
+img {
+  margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+<h2>Add Student</h2>
+
+<!-- BASIC INFO -->
+<input type="text" id="firstName" placeholder="First Name">
+<input type="text" id="secondName" placeholder="Second Name">
+<input type="text" id="surname" placeholder="Surname">
+
+<input type="text" id="parentName" placeholder="Parent Name">
+<input type="text" id="parentPhone" placeholder="Parent Phone Number">
+<input type="email" id="email" placeholder="Student Email">
+
+<input type="text" id="nemis" placeholder="NEMIS Number">
+<input type="date" id="dob">
+
+<!-- GRADE -->
+<select id="grade">
+  <option value="">Select Grade</option>
+  <option value="Ground">Ground</option>
+  <option value="PP1">PP1</option>
+  <option value="PP2">PP2</option>
+  <option value="Grade 1">Grade 1</option>
+  <option value="Grade 2">Grade 2</option>
+  <option value="Grade 3">Grade 3</option>
+  <option value="Grade 4">Grade 4</option>
+  <option value="Grade 5">Grade 5</option>
+  <option value="Grade 6">Grade 6</option>
+  <option value="Grade 7">Grade 7</option>
+  <option value="Grade 8">Grade 8</option>
+  <option value="Grade 9">Grade 9</option>
+  <option value="Grade 10">Grade 10</option>
+  <option value="Grade 11">Grade 11</option>
+  <option value="Grade 12">Grade 12</option>
+</select>
+
+<!-- GENDER -->
+<select id="gender">
+  <option value="">Select Gender</option>
+  <option value="Male">Male</option>
+  <option value="Female">Female</option>
+</select>
+
+<hr>
+
+<!-- PHOTO -->
+<input type="text" id="photoUrl" placeholder="Paste Student Photo URL">
+
+<button type="button" onclick="openImageTool()">Get Photo URL</button>
+
+<!-- PREVIEW -->
+<div style="text-align:center;">
+  <img id="preview" style="width:120px;height:120px;object-fit:cover;border-radius:10px;border:2px solid #7f1d1d;display:none;">
+</div>
+
+<hr>
+
+<!-- LOGIN CREDENTIALS -->
+<input type="text" id="admissionNo" placeholder="Admission Number">
+<input type="password" id="password" placeholder="Password">
+
+<button onclick="addStudent()">Save Student</button>
+
+<small><a href="admin.html">← Back to Dashboard</a></small>
+
+</div>
+
+<!-- FIREBASE -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "schooldb-1826c.firebaseapp.com",
+  databaseURL: "https://schooldb-1826c-default-rtdb.firebaseio.com",
+  projectId: "schooldb-1826c"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+function applyFeesToNewStudent(admissionNo, grade){
+
+  const year = new Date().getFullYear();
+
+  // try default term 1 first (you can change later)
+  const term = "Term 1";
+
+  const feePath = `feeStructures/${grade}/${term}/${year}`;
+
+  db.ref(feePath).once("value").then(snapshot => {
+
+    if(!snapshot.exists()){
+      console.log("No fee structure for:", grade);
+      return;
+    }
+
+    const fee = snapshot.val();
+
+    const studentFee = {
+      grade: grade,
+      term: term,
+      year: year,
+
+      tuition: fee.tuition || 0,
+      lunch: fee.lunch || 0,
+      transport: fee.transport || 0,
+      other: fee.other || 0,
+
+      total: fee.total || 0,
+      paid: 0,
+      balance: fee.total || 0
+    };
+
+    db.ref(`studentFees/${admissionNo}/${year}/${term}`)
+      .set(studentFee);
+
+  });
+
+}
+
+/* OPEN IMAGE TOOL */
+function openImageTool(){
+  window.open("https://img.remit.ee/en", "_blank");
+}
+
+/* LIVE PREVIEW */
+document.getElementById("photoUrl").addEventListener("input", function(){
+  const url = this.value;
+  const preview = document.getElementById("preview");
+
+  if(url){
+    preview.src = url;
+    preview.style.display = "block";
+  } else {
+    preview.style.display = "none";
+  }
+});
+
+/* SAVE STUDENT */
+function addStudent(){
+
+  const data = {
+    firstName: firstName.value,
+    secondName: secondName.value,
+    surname: surname.value,
+
+    parentName: parentName.value,
+    parentPhone: parentPhone.value,
+    email: email.value,
+
+    nemis: nemis.value,
+    dob: dob.value,
+
+    grade: grade.value,
+    gender: gender.value,
+
+    photo: photoUrl.value,
+
+    admissionNo: admissionNo.value,
+    password: password.value
+  };
+
+  if(Object.values(data).some(v => !v)){
+    alert("Please fill all fields");
+    return;
+  }
+
+  db.ref("students/" + data.admissionNo).set(data)
+  .then(()=>{
+
+    // 🔥 AUTO APPLY FEES AFTER STUDENT IS SAVED
+    applyFeesToNewStudent(data.admissionNo, data.grade);
+
+    alert("Student added successfully 🔥");
+
+    document.querySelectorAll("input, select").forEach(el=>{
+      el.value="";
+    });
+
+    document.getElementById("preview").style.display = "none";
+  })
+  .catch(err=>{
+    alert(err.message);
+  });
+}
+</script>
+
+</body>
+</html>

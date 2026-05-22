@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
+
+<title>Class Chat</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap"
+rel="stylesheet">
+
+<style>
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Poppins;
+}
+
+body{
+  background:#f8fafc;
+  display:flex;
+  flex-direction:column;
+  height:100vh;
+}
+
+/* HEADER */
+
+.header{
+  background:#7f1d1d;
+  color:white;
+  padding:15px 20px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.header h2{
+  font-size:20px;
+}
+
+/* CHAT */
+
+.chat-box{
+  flex:1;
+  overflow-y:auto;
+  padding:20px;
+}
+
+/* MESSAGE */
+
+.message{
+  margin-bottom:15px;
+  max-width:80%;
+}
+
+.message .name{
+  font-size:12px;
+  margin-bottom:5px;
+  color:#7f1d1d;
+  font-weight:600;
+}
+
+.message .bubble{
+  background:white;
+  padding:12px;
+  border-radius:12px;
+  box-shadow:0 3px 10px rgba(0,0,0,0.08);
+}
+
+.mine{
+  margin-left:auto;
+}
+
+.mine .bubble{
+  background:#7f1d1d;
+  color:white;
+}
+
+/* SEND */
+
+.send-box{
+  background:white;
+  padding:15px;
+  display:flex;
+  gap:10px;
+  border-top:1px solid #ddd;
+}
+
+.send-box input{
+  flex:1;
+  padding:12px;
+  border-radius:10px;
+  border:1px solid #ddd;
+}
+
+.send-box button{
+  background:#7f1d1d;
+  color:white;
+  border:none;
+  padding:12px 20px;
+  border-radius:10px;
+  cursor:pointer;
+}
+
+.send-box button:hover{
+  background:#5a1414;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">
+
+  <h2 id="chatTitle">
+    Class Chat
+  </h2>
+
+  <button onclick="history.back()">
+    Back
+  </button>
+
+</div>
+
+<div class="chat-box"
+     id="messages">
+
+</div>
+
+<div class="send-box">
+
+  <input type="text"
+         id="msg"
+         placeholder="Type message...">
+
+  <button onclick="sendMessage()">
+    Send
+  </button>
+
+</div>
+
+<!-- FIREBASE -->
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<script>
+
+firebase.initializeApp({
+
+  databaseURL:
+  "https://schooldb-1826c-default-rtdb.firebaseio.com/"
+
+});
+
+const db = firebase.database();
+
+/* USER SESSION */
+
+const admissionNo =
+localStorage.getItem("admissionNo");
+
+if(!admissionNo){
+
+  alert("Login required");
+
+  location.href = "login.html";
+
+}
+
+/* GLOBALS */
+
+let studentData = null;
+let grade = "";
+
+/* LOAD STUDENT */
+
+async function loadStudent(){
+
+  const snap = await db
+  .ref("students/" + admissionNo)
+  .once("value");
+
+  studentData = snap.val();
+
+  if(!studentData){
+
+    alert("Student not found");
+
+    return;
+  }
+
+  grade = studentData.grade || "Unknown";
+
+  document.getElementById("chatTitle")
+  .innerText = grade + " Chat";
+
+  loadMessages();
+
+}
+
+/* LOAD MESSAGES */
+
+function loadMessages(){
+
+  const box =
+  document.getElementById("messages");
+
+  db.ref("chats/classes/" + grade + "/messages")
+  .on("child_added", snap => {
+
+    const m = snap.val();
+
+    const mine =
+    m.senderId === admissionNo;
+
+    box.innerHTML += `
+
+      <div class="message ${mine ? 'mine':''}">
+
+        <div class="name">
+
+          ${m.senderName}
+
+        </div>
+
+        <div class="bubble">
+
+          ${m.message}
+
+        </div>
+
+      </div>
+
+    `;
+
+    box.scrollTop = box.scrollHeight;
+
+  });
+
+}
+
+/* SEND */
+
+function sendMessage(){
+
+  const input =
+  document.getElementById("msg");
+
+  const text =
+  input.value.trim();
+
+  if(!text) return;
+
+  db.ref("chats/classes/" + grade + "/messages")
+  .push({
+
+    senderId:admissionNo,
+
+    senderName:
+    studentData.firstName + " " +
+    studentData.surname,
+
+    role:"student",
+
+    message:text,
+
+    timestamp:Date.now()
+
+  });
+
+  input.value = "";
+
+}
+
+loadStudent();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Apply Now - Russel Academy</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Poppins',sans-serif;
+}
+
+body{
+  background:#fff7ed;
+  color:#1f2937;
+}
+
+/* HEADER */
+
+header{
+  background:#7f1d1d;
+  color:white;
+  padding:18px 30px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+}
+
+header h1{
+  font-size:24px;
+}
+
+.back-btn{
+  background:#facc15;
+  color:black;
+  padding:10px 16px;
+  border-radius:8px;
+  font-weight:600;
+  text-decoration:none;
+  transition:0.3s;
+}
+
+.back-btn:hover{
+  background:#eab308;
+}
+
+/* HERO */
+
+.hero{
+  background:
+  linear-gradient(rgba(0,0,0,0.6),rgba(0,0,0,0.6)),
+  url('https://images.unsplash.com/photo-1509062522246-3755977927d7')
+  center/cover no-repeat;
+
+  height:300px;
+
+  display:flex;
+  justify-content:center;
+  align-items:center;
+
+  text-align:center;
+  color:white;
+  padding:20px;
+}
+
+.hero h2{
+  font-size:42px;
+  margin-bottom:10px;
+}
+
+.hero p{
+  color:#facc15;
+  font-size:18px;
+}
+
+/* FORM CONTAINER */
+
+.container{
+  max-width:1000px;
+  margin:50px auto;
+  padding:20px;
+}
+
+.form-box{
+  background:white;
+  padding:35px;
+  border-radius:20px;
+  box-shadow:0 10px 30px rgba(0,0,0,0.08);
+}
+
+.section-title{
+  color:#7f1d1d;
+  margin-bottom:20px;
+  font-size:26px;
+}
+
+.form-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+  gap:20px;
+}
+
+.form-group{
+  display:flex;
+  flex-direction:column;
+}
+
+.form-group label{
+  margin-bottom:8px;
+  font-weight:500;
+  color:#374151;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea{
+  padding:12px;
+  border:1px solid #d1d5db;
+  border-radius:10px;
+  outline:none;
+  transition:0.3s;
+  font-size:14px;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus{
+  border-color:#7f1d1d;
+  box-shadow:0 0 0 3px rgba(127,29,29,0.1);
+}
+
+textarea{
+  resize:vertical;
+  min-height:100px;
+}
+
+.full-width{
+  grid-column:1/-1;
+}
+
+/* CBC INFO */
+
+.info-box{
+  background:#fef3c7;
+  border-left:5px solid #facc15;
+  padding:18px;
+  border-radius:10px;
+  margin-bottom:30px;
+}
+
+.info-box h3{
+  margin-bottom:10px;
+  color:#78350f;
+}
+
+.info-box p{
+  line-height:1.8;
+  color:#4b5563;
+  font-size:14px;
+}
+
+/* CHECKBOX */
+
+.checkbox-group{
+  display:flex;
+  gap:10px;
+  align-items:flex-start;
+  margin-top:20px;
+}
+
+.checkbox-group input{
+  margin-top:4px;
+}
+
+/* BUTTON */
+
+.submit-btn{
+  background:#7f1d1d;
+  color:white;
+  border:none;
+  padding:15px 25px;
+  border-radius:10px;
+  cursor:pointer;
+  font-size:16px;
+  font-weight:600;
+  transition:0.3s;
+  margin-top:25px;
+  width:100%;
+}
+
+.submit-btn:hover{
+  background:#991b1b;
+}
+
+/* SUCCESS */
+
+.success-message{
+  display:none;
+  margin-top:20px;
+  background:#dcfce7;
+  color:#166534;
+  padding:15px;
+  border-radius:10px;
+  font-weight:500;
+}
+
+/* FOOTER */
+
+footer{
+  margin-top:50px;
+  background:#78350f;
+  color:white;
+  text-align:center;
+  padding:20px;
+}
+
+/* MOBILE */
+
+@media(max-width:768px){
+
+  .hero h2{
+    font-size:30px;
+  }
+
+  .form-box{
+    padding:25px;
+  }
+
+}
+
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+
+<header>
+
+  <h1>Russel Academy</h1>
+
+  <a href="index.html" class="back-btn">
+    ← Back Home
+  </a>
+
+</header>
+
+<!-- HERO -->
+
+<section class="hero">
+
+  <div>
+
+    <h2>Student Admission Form</h2>
+
+    <p>
+      Join Russel Academy and experience
+      Competency Based Education (CBE)
+    </p>
+
+  </div>
+
+</section>
+
+<!-- FORM -->
+
+<div class="container">
+
+  <div class="form-box">
+
+    <div class="info-box">
+
+      <h3>About Our CBE Learning System</h3>
+
+      <p>
+        Russel Academy follows the Competency Based Education (CBE) curriculum
+        which focuses on practical skills, creativity, communication,
+        collaboration, critical thinking and learner development.
+        Students are nurtured according to their talents,
+        abilities and competencies.
+      </p>
+
+    </div>
+
+    <h2 class="section-title">
+      Student Application Form
+    </h2>
+
+    <form id="applicationForm">
+
+      <div class="form-grid">
+
+        <!-- STUDENT INFO -->
+
+        <div class="form-group">
+          <label>Student Full Name</label>
+          <input type="text" required>
+        </div>
+
+        <div class="form-group">
+          <label>Gender</label>
+          <select required>
+            <option value="">Select Gender</option>
+            <option>Male</option>
+            <option>Female</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Date of Birth</label>
+          <input type="date" required>
+        </div>
+
+        <div class="form-group">
+          <label>Birth Certificate Number</label>
+          <input type="text" required>
+        </div>
+
+        <div class="form-group">
+          <label>Grade Applying For</label>
+          <select required>
+
+            <option value="">Select Grade</option>
+
+            <option>PP1</option>
+            <option>PP2</option>
+
+            <option>Grade 1</option>
+            <option>Grade 2</option>
+            <option>Grade 3</option>
+            <option>Grade 4</option>
+            <option>Grade 5</option>
+            <option>Grade 6</option>
+
+            <option>Grade 7</option>
+            <option>Grade 8</option>
+            <option>Grade 9</option>
+
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Previous School</label>
+          <input type="text">
+        </div>
+
+        <!-- PARENT INFO -->
+
+        <div class="form-group">
+          <label>Parent / Guardian Name</label>
+          <input type="text" required>
+        </div>
+
+        <div class="form-group">
+          <label>Relationship</label>
+          <select required>
+            <option value="">Select</option>
+            <option>Mother</option>
+            <option>Father</option>
+            <option>Guardian</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input type="tel" required>
+        </div>
+
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email">
+        </div>
+
+        <div class="form-group full-width">
+          <label>Home Address</label>
+          <textarea required></textarea>
+        </div>
+
+        <!-- CBC DETAILS -->
+
+        <div class="form-group">
+          <label>Student Strength / Talent</label>
+          <select>
+
+            <option value="">Select Area</option>
+
+            <option>Sports</option>
+            <option>Music</option>
+            <option>Art & Design</option>
+            <option>Science</option>
+            <option>Technology</option>
+            <option>Leadership</option>
+            <option>Public Speaking</option>
+            <option>Creative Writing</option>
+
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Special Learning Needs</label>
+          <select>
+            <option>None</option>
+            <option>Hearing Support</option>
+            <option>Visual Support</option>
+            <option>Learning Assistance</option>
+            <option>Other</option>
+          </select>
+        </div>
+
+        <div class="form-group full-width">
+          <label>
+            Additional Notes About The Learner
+          </label>
+
+          <textarea
+          placeholder="Optional learner strengths, interests, support needs or achievements"></textarea>
+        </div>
+
+      </div>
+
+      <!-- AGREEMENT -->
+
+      <div class="checkbox-group">
+
+        <input type="checkbox" required>
+
+        <label>
+          I confirm that the information provided is accurate
+          and I agree to Russel Academy admission policies.
+        </label>
+
+      </div>
+
+      <!-- BUTTON -->
+
+      <button type="submit"
+      class="submit-btn">
+
+        Submit Application
+
+      </button>
+
+      <!-- SUCCESS -->
+
+      <div class="success-message"
+      id="successMessage">
+
+        ✅ Application submitted successfully.
+        Our admissions office will contact you soon.
+
+      </div>
+
+    </form>
+
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+
+<footer>
+
+  <p>
+    © 2026 Russel Academy. All rights reserved.
+  </p>
+
+</footer>
+
+<!-- SCRIPT -->
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<!-- FIREBASE -->
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<script>
+
+const firebaseConfig = {
+
+  apiKey: "YOUR_API_KEY",
+
+  authDomain:
+  "schooldb-1826c.firebaseapp.com",
+
+  databaseURL:
+  "https://schooldb-1826c-default-rtdb.firebaseio.com",
+
+  projectId:
+  "schooldb-1826c",
+
+  storageBucket:
+  "schooldb-1826c.appspot.com",
+
+  messagingSenderId:
+  "YOUR_MESSAGING_ID",
+
+  appId:
+  "YOUR_APP_ID"
+
+};
+
+firebase.initializeApp(firebaseConfig);
+
+const db = firebase.database();
+
+/* SUBMIT APPLICATION */
+
+document
+.getElementById("applicationForm")
+.addEventListener("submit", async function(e){
+
+  e.preventDefault();
+
+  const form = e.target;
+
+  const application = {
+
+    studentName:
+    form[0].value,
+
+    gender:
+    form[1].value,
+
+    dob:
+    form[2].value,
+
+    birthCert:
+    form[3].value,
+
+    grade:
+    form[4].value,
+
+    previousSchool:
+    form[5].value,
+
+    parentName:
+    form[6].value,
+
+    relationship:
+    form[7].value,
+
+    phone:
+    form[8].value,
+
+    email:
+    form[9].value,
+
+    address:
+    form[10].value,
+
+    talent:
+    form[11].value,
+
+    specialNeeds:
+    form[12].value,
+
+    notes:
+    form[13].value,
+
+    status:"Pending",
+
+    createdAt:
+    new Date().toLocaleString(),
+
+    timestamp:
+    Date.now()
+
+  };
+
+  try{
+
+    await db
+    .ref("applications")
+    .push(application);
+
+    document
+    .getElementById("successMessage")
+    .style.display = "block";
+
+    form.reset();
+
+    window.scrollTo({
+
+      top:0,
+      behavior:"smooth"
+
+    });
+
+  }
+
+  catch(error){
+
+    alert(
+      "Failed to submit application"
+    );
+
+    console.log(error);
+
+  }
+
+});
+
+</script>
+
+</body>
+</html>

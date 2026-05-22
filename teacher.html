@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teacher Dashboard</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Poppins;
+}
+
+body{
+  display:flex;
+  background:#f8fafc;
+}
+
+/* SIDEBAR */
+.sidebar{
+  width:250px;
+  height:100vh;
+  background:#7f1d1d;
+  color:white;
+  padding:20px;
+  position:fixed;
+  overflow-y:auto;
+}
+
+.sidebar h2{
+  text-align:center;
+  margin-bottom:20px;
+}
+
+.sidebar a{
+  display:block;
+  color:white;
+  text-decoration:none;
+  padding:12px;
+  margin:5px 0;
+  border-radius:5px;
+}
+
+.sidebar a:hover{
+  background:#facc15;
+  color:black;
+}
+
+/* MAIN */
+.main{
+  margin-left:250px;
+  width:calc(100% - 250px);
+  padding:20px;
+}
+
+/* TOPBAR */
+.topbar{
+  background:white;
+  padding:15px;
+  border-radius:10px;
+  box-shadow:0 5px 15px rgba(0,0,0,0.1);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px;
+}
+
+button{
+  background:#7f1d1d;
+  color:white;
+  border:none;
+  padding:10px 15px;
+  border-radius:6px;
+  cursor:pointer;
+}
+
+button:hover{
+  background:#5a1414;
+}
+
+/* PROFILE HEADER */
+.profile-header{
+  display:flex;
+  align-items:center;
+  gap:15px;
+  margin-top:20px;
+  background:white;
+  padding:15px;
+  border-radius:10px;
+  box-shadow:0 5px 15px rgba(0,0,0,0.08);
+}
+
+.profile-header img{
+  width:70px;
+  height:70px;
+  border-radius:50%;
+  object-fit:cover;
+  border:2px solid #7f1d1d;
+}
+
+/* CLASS BOX */
+.section{
+  margin-top:20px;
+  background:white;
+  padding:15px;
+  border-radius:10px;
+  box-shadow:0 5px 15px rgba(0,0,0,0.08);
+}
+
+/* PROFILE CARD */
+.profile-card{
+  max-height:0;
+  overflow:hidden;
+  opacity:0;
+  transition:0.4s ease;
+  background:white;
+  margin-top:0;
+  border-radius:10px;
+  box-shadow:0 5px 15px rgba(0,0,0,0.08);
+}
+
+.profile-card.active{
+  max-height:1000px;
+  opacity:1;
+  margin-top:20px;
+}
+
+/* TABLE */
+.table-wrapper{
+  overflow-x:auto;
+  padding:10px;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  min-width:500px;
+}
+
+th, td{
+  padding:12px;
+  border-bottom:1px solid #eee;
+  text-align:left;
+}
+
+th{
+  width:180px;
+  color:#7f1d1d;
+  background:#f8fafc;
+}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  body{flex-direction:column;}
+  .sidebar{width:100%;height:auto;position:relative;}
+  .main{margin-left:0;width:100%;}
+  .profile-header{flex-direction:column;text-align:center;}
+  table{min-width:100%;}
+}
+.hidden {
+  display: none;
+}
+
+
+/* HAMBURGER BUTTON */
+.menu-btn{
+  display:none;
+  font-size:20px;
+}
+
+/* OVERLAY */
+.overlay{
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  background:rgba(0,0,0,0.4);
+  display:none;
+  z-index:900;
+}
+
+@media(max-width:900px){
+
+  body{
+    flex-direction:column;
+    overflow-x:hidden;
+  }
+
+  .main{
+    margin-left:0;
+    width:100%;
+    padding:15px;
+  }
+
+  .sidebar{
+    width:250px;
+    position:fixed;
+    left:-260px;
+    top:0;
+    height:100%;
+    transition:0.3s ease;
+    z-index:1000;
+  }
+
+  .sidebar.active{
+    left:0;
+  }
+
+  .overlay{
+    display:none;
+  }
+
+  .overlay.active{
+    display:block;
+  }
+
+  .topbar{
+    flex-direction:column;
+    align-items:flex-start;
+  }
+
+  button{
+    width:100%;
+  }
+}
+/* ANNOUNCEMENTS */
+
+.announcement-item{
+  background:#fff7ed;
+  border-left:5px solid #7f1d1d;
+  padding:15px;
+  border-radius:10px;
+  margin-top:12px;
+}
+
+.announcement-item h4{
+  color:#7f1d1d;
+  margin-bottom:8px;
+}
+
+.announcement-item p{
+  color:#374151;
+  line-height:1.6;
+  font-size:14px;
+}
+
+.announcement-meta{
+  margin-top:12px;
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+}
+
+.announcement-badge{
+  background:#7f1d1d;
+  color:white;
+  padding:4px 10px;
+  border-radius:20px;
+  font-size:11px;
+}
+
+.announcement-date{
+  background:#e5e7eb;
+  color:#374151;
+  padding:4px 10px;
+  border-radius:20px;
+  font-size:11px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar" id="sidebar">
+  <h2>Teacher Panel</h2>
+  <a href="#">Dashboard</a>
+  <a href="#">My Profile</a>
+  <a href="teachertimetable.html">Timetable</a>
+  <a href="examentry.html">Exams</a>
+ <a href="#" onclick="toggleMessages();closeSidebarMobile()" style="position:relative;">
+  Messages
+  <span id="msgBadge" style="
+    display:none;
+    position:absolute;
+    top:6px;
+    right:10px;
+    width:10px;
+    height:10px;
+    background:rgb(247, 247, 244);
+    border-radius:50%;
+  "></span>
+</a>
+</div>
+
+<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+    <h2>Teacher Dashboard</h2>
+    <div>
+      <button onclick="toggleProfile()">👤 View Profile</button>
+      <button onclick="logout()">Logout</button>
+    </div>
+
+    <button onclick="showSection('class')">📘 Class Review</button>
+<button onclick="showSection('my')">🕒 My Lessons</button>
+  </div>
+  <!-- MESSAGES SECTION -->
+<div class="section hidden" id="messagesBox">
+
+  <h3 style="color:#7f1d1d;">💬 Messages</h3>
+
+  <div style="display:flex; gap:15px; flex-wrap:wrap;">
+
+    <!-- CHAT LIST -->
+    <div style="flex:1; min-width:250px;">
+      <h4>Students</h4>
+      <div id="chatList"></div>
+    </div>
+
+    <!-- CHAT WINDOW -->
+    <div style="flex:2; min-width:300px;">
+      <h4 id="chatTitle">Select a student</h4>
+
+      <div id="chatBox"
+        style="height:300px; overflow-y:auto; background:#fff7ed; padding:10px; border-radius:10px;">
+      </div>
+
+      <div style="display:flex; margin-top:10px; gap:10px;">
+        <input id="msgInput" style="flex:1; padding:10px;" placeholder="Type message...">
+        <button onclick="sendMessage()">Send</button>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+  <!-- PROFILE HEADER -->
+  <div class="profile-header">
+    <img id="photo" src="https://via.placeholder.com/70">
+    <div>
+      <h2 id="name">Loading...</h2>
+      <p>Facilitator</p>
+    </div>
+    <!-- ANNOUNCEMENTS -->
+
+<div class="section">
+
+  <h3 style="color:#7f1d1d;">
+    📢 Announcements
+  </h3>
+
+  <div id="announcementContainer"
+       style="margin-top:15px;">
+
+    <p>Loading announcements...</p>
+
+  </div>
+
+</div>
+  </div>
+
+  <!-- ASSIGNED CLASS -->
+  <div class="section" id="classBox" style="display:none;">
+    <h3 style="color:#7f1d1d;">Assigned Class</h3>
+    <p id="assignedClass"></p>
+  </div>
+
+  <!-- CLASS REVIEW -->
+  <div class="section hidden" id="classReviewBox">
+
+  <h3 style="color:#7f1d1d;">Class Review</h3>
+
+  <select id="gradeSelect" onchange="loadClassReview()">
+    <option value="">Select Grade</option>
+    <option>Grade 1</option>
+    <option>Grade 2</option>
+    <option>Grade 3</option>
+    <option>Grade 4</option>
+    <option>Grade 5</option>
+    <option>Grade 6</option>
+    <option>Grade 7</option>
+    <option>Grade 8</option>
+    <option>Grade 9</option>
+  </select>
+
+  <div class="table-wrapper" style="margin-top:10px;">
+    <table id="classTimetable"></table>
+  </div>
+
+</div>
+
+
+
+  <!-- MY TIMETABLE -->
+  <div class="section hidden" id="myTimetableBox">
+
+    <h3 style="color:#7f1d1d;">My Timetable</h3>
+
+    <div class="table-wrapper">
+      <table id="teacherTimetable"></table>
+    </div>
+
+  </div>
+
+  <!-- MY LESSONS -->
+  <div class="section hidden" id="myLessonsBox">
+
+  <h3 style="color:#7f1d1d;">My Lessons</h3>
+
+  <div id="myTimetable"></div>
+
+</div>>
+
+  <!-- PROFILE CARD -->
+  <div class="profile-card" id="profileCard">
+
+    <div class="table-wrapper">
+      <table>
+        <tr><th>First Name</th><td id="firstName"></td></tr>
+        <tr><th>Second Name</th><td id="secondName"></td></tr>
+        <tr><th>Surname</th><td id="surname"></td></tr>
+        <tr><th>Phone</th><td id="phone"></td></tr>
+        <tr><th>Staff ID</th><td id="staffId"></td></tr>
+        <tr><th>TSC No</th><td id="tscNo"></td></tr>
+        <tr><th>Gender</th><td id="gender"></td></tr>
+        <tr><th>Email</th><td id="email"></td></tr>
+      </table>
+    </div>
+
+  </div>
+
+</div>
+
+
+
+<!-- FIREBASE -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<script>
+firebase.initializeApp({
+  databaseURL:"https://schooldb-1826c-default-rtdb.firebaseio.com/"
+});
+
+const db = firebase.database();
+const teacherId = localStorage.getItem("teacher");
+
+/* SAFETY CHECK */
+if(!teacherId){
+  alert("Session expired. Please login again.");
+  window.location.href = "login.html";
+}
+
+/* LOAD PROFILE */
+async function loadProfile(){
+
+  const snap = await db.ref("teachers/" + teacherId).once("value");
+  const d = snap.val();
+
+  if(!d){
+    alert("Teacher not found");
+    return;
+  }
+
+  document.getElementById("name").innerText =
+    `${d.firstName || ""} ${d.secondName || ""} ${d.surname || ""}`;
+
+  document.getElementById("firstName").innerText = d.firstName || "";
+  document.getElementById("secondName").innerText = d.secondName || "";
+  document.getElementById("surname").innerText = d.surname || "";
+  document.getElementById("phone").innerText = d.phone || "";
+  document.getElementById("staffId").innerText = d.staffId || "";
+  document.getElementById("tscNo").innerText = d.tscNo || "";
+  document.getElementById("gender").innerText = d.gender || "";
+  document.getElementById("email").innerText = d.email || "";
+
+  if(d.photo){
+    document.getElementById("photo").src = d.photo;
+  }
+}
+
+
+let unreadCount = 0;
+
+/* LOAD ASSIGNED CLASS */
+async function loadAssignedClass(){
+
+  const snap = await db.ref("classTeachers").once("value");
+
+  let foundClass = null;
+
+  snap.forEach(child=>{
+    if(child.val().teacherId === teacherId){
+      foundClass = child.key;
+    }
+  });
+
+  const box = document.getElementById("classBox");
+  const text = document.getElementById("assignedClass");
+
+  box.style.display = "block";
+
+  if(foundClass){
+    text.innerText = "📘 " + foundClass;
+    text.style.color = "#7f1d1d";
+    text.style.fontSize = "18px";
+    text.style.fontWeight = "600";
+  } else {
+    text.innerText = "⚠ No class assigned yet";
+    text.style.color = "red";
+    text.style.fontSize = "14px";
+  }
+}
+
+/* UI TOGGLE */
+function toggleProfile(){
+  document.getElementById("profileCard").classList.toggle("active");
+}
+
+/* LOGOUT */
+function logout(){
+  localStorage.removeItem("teacher");
+  window.location.href="login.html";
+}
+
+/* INIT */
+loadProfile();
+loadAssignedClass();
+
+
+
+async function loadClassReview(){
+
+  const grade = document.getElementById("gradeSelect").value;
+
+  if(!grade) return;
+
+  const year = "2026";
+  const term = "1";
+
+  const snap = await db
+    .ref(`timetableAssignments/${grade}/${year}/${term}`)
+    .once("value");
+
+  const data = snap.val();
+
+  if(!data){
+    document.getElementById("classTimetable").innerHTML =
+      "<tr><td>No timetable found</td></tr>";
+    return;
+  }
+
+  renderClassTimetable(data.schedule, data.data);
+}
+
+function renderClassTimetable(schedule, data){
+
+  const table = document.getElementById("classTimetable");
+
+  const days = ["Monday","Tuesday","Wednesday","Thursday","Friday"];
+
+  let html = "<tr><th>Day</th>";
+
+  schedule.forEach(s => {
+    html += `<th>${s.label}</th>`;
+  });
+
+  html += "</tr>";
+
+  days.forEach(day => {
+
+    html += `<tr><td><b>${day}</b></td>`;
+
+    const dayData = data?.[day] || {};
+
+    schedule.forEach((slot, index) => {
+
+      const cell = dayData[index];
+
+      if(!cell){
+        html += `<td>-</td>`;
+        return;
+      }
+
+      const subject = cell.subjectName || "-";
+      const teacher = cell.teacherName || "";
+
+      const lower = subject.toLowerCase();
+
+      // breaks
+      if(lower.includes("break") || lower.includes("lunch")){
+        html += `<td style="background:#fef3c7;font-weight:bold;">${subject}</td>`;
+        return;
+      }
+
+      html += `
+        <td>
+          <b>${subject}</b><br>
+          <small>${teacher}</small>
+        </td>
+      `;
+    });
+
+    html += "</tr>";
+  });
+
+  table.innerHTML = html;
+}
+
+
+async function loadMyTimetable(){
+
+  const snap = await db.ref("classTeachers").once("value");
+
+  let assignedClasses = [];
+
+  snap.forEach(child => {
+    if(child.val().teacherId === teacherId){
+      assignedClasses.push(child.key); // Grade
+    }
+  });
+
+  const year = "2026";
+  const term = "1";
+
+  let allLessons = [];
+
+  for(const grade of assignedClasses){
+
+    const tSnap = await db
+      .ref(`timetableAssignments/${grade}/${year}/${term}`)
+      .once("value");
+
+    const data = tSnap.val();
+
+    if(!data) continue;
+
+    Object.keys(data.data || {}).forEach(day => {
+
+      Object.keys(data.data[day]).forEach(index => {
+
+        const cell = data.data[day][index];
+
+        if(!cell) return;
+
+        if(cell.teacherId === teacherId){
+
+          allLessons.push({
+            grade: grade,          // ✅ IMPORTANT FIX
+            day: day,
+            subject: cell.subjectName,
+            teacher: cell.teacherName,
+            time: data.schedule?.[index]?.label || ""
+          });
+
+        }
+      });
+    });
+  }
+
+  renderMyTimetable(allLessons);
+}
+
+function renderMyTimetable(lessons){
+
+  const box = document.getElementById("myTimetable");
+
+  if(!lessons.length){
+    box.innerHTML = "<p>No lessons assigned</p>";
+    return;
+  }
+
+  let html = `
+    <table style="width:100%;border-collapse:collapse;">
+      <tr>
+        <th>Grade</th>
+        <th>Day</th>
+        <th>Time</th>
+        <th>Subject</th>
+      </tr>
+  `;
+
+  lessons.forEach(l => {
+
+    html += `
+      <tr>
+        <td><b>${l.grade}</b></td>
+        <td>${l.day}</td>
+        <td>${l.time}</td>
+        <td>
+          <b>${l.subject}</b><br>
+          <small>${l.teacher}</small>
+        </td>
+      </tr>
+    `;
+  });
+
+  html += "</table>";
+
+  box.innerHTML = html;
+}
+
+function openClassReview(){
+  document.getElementById("classReviewBox").classList.remove("hidden");
+}
+function openMyTimetable(){
+  document.getElementById("myTimetableBox").classList.remove("hidden");
+  loadMyTimetable();
+}
+
+function showSection(section){
+
+  const classBox = document.getElementById("classReviewBox");
+  const myBox = document.getElementById("myLessonsBox");
+
+  const isClassOpen = !classBox.classList.contains("hidden");
+  const isMyOpen = !myBox.classList.contains("hidden");
+
+  // IF CLICK SAME SECTION → CLOSE IT
+  if(section === "class" && isClassOpen){
+    classBox.classList.add("hidden");
+    return;
+  }
+
+  if(section === "my" && isMyOpen){
+    myBox.classList.add("hidden");
+    return;
+  }
+
+  // OTHERWISE CLOSE ALL FIRST
+  classBox.classList.add("hidden");
+  myBox.classList.add("hidden");
+
+  // THEN OPEN SELECTED
+  if(section === "class"){
+    classBox.classList.remove("hidden");
+  }
+
+  if(section === "my"){
+    myBox.classList.remove("hidden");
+    loadMyTimetable();
+  }
+}
+
+function toggleSidebar(){
+  const sidebar = document.getElementById("sidebar");
+  const overlay = document.getElementById("overlay");
+
+  sidebar.classList.toggle("active");
+  overlay.classList.toggle("active");
+  document.body.classList.toggle("sidebar-open");
+}
+/* LOAD ANNOUNCEMENTS */
+
+function loadAnnouncements(){
+
+  const container =
+  document.getElementById("announcementContainer");
+
+  db.ref("announcements")
+  .on("value", snap => {
+
+    container.innerHTML = "";
+
+    if(!snap.exists()){
+
+      container.innerHTML =
+      "<p>No announcements available</p>";
+
+      return;
+    }
+
+    const announcements = [];
+
+    snap.forEach(child => {
+
+      announcements.push({
+        id:child.key,
+        ...child.val()
+      });
+
+    });
+
+    /* NEWEST FIRST */
+
+    announcements.reverse();
+
+    let count = 0;
+
+    announcements.forEach(a => {
+
+      /* ONLY TEACHER RELATED */
+
+      if(
+
+        a.status === "active" &&
+
+        (
+
+          a.audience === "general" ||
+
+          a.audience === "teachers" ||
+
+          a.audience === "students_teachers"
+
+        )
+
+      ){
+
+        count++;
+
+        container.innerHTML += `
+
+          <div class="announcement-item">
+
+            <h4>
+              ${a.title || "Announcement"}
+            </h4>
+
+            <p>
+              ${a.message || ""}
+            </p>
+
+            <div class="announcement-meta">
+
+              <div class="announcement-badge">
+
+                ${formatAudience(a.audience)}
+
+              </div>
+
+              <div class="announcement-date">
+
+                ${a.createdAt || ""}
+
+              </div>
+
+            </div>
+
+          </div>
+
+        `;
+      }
+
+    });
+
+    if(count === 0){
+
+      container.innerHTML =
+      "<p>No announcements available</p>";
+
+    }
+
+  });
+
+}
+
+/* FORMAT AUDIENCE */
+
+function formatAudience(audience){
+
+  switch(audience){
+
+    case "general":
+      return "🌍 General";
+
+    case "teachers":
+      return "👨‍🏫 Teachers";
+
+    case "students_teachers":
+      return "🎓👨‍🏫 Students & Teachers";
+
+    default:
+      return audience;
+
+  }
+
+}
+
+let currentChatId = null;
+let currentStudent = null;
+
+/* OPEN MESSAGES SECTION */
+function showMessages(){
+  document.getElementById("messagesBox").classList.remove("hidden");
+  loadStudents();
+}
+
+/* LOAD STUDENTS FOR THIS TEACHER */
+function loadStudents(){
+
+  const container = document.getElementById("chatList");
+
+  db.ref("students").once("value", snap => {
+
+    container.innerHTML = "";
+
+    if(!snap.exists()){
+      container.innerHTML = "<p>No students found</p>";
+      return;
+    }
+
+    snap.forEach(child => {
+
+      const s = child.val();
+      const studentId = child.key;
+
+      container.innerHTML += `
+        <div onclick="openChat('${studentId}','${s.firstName || ""} ${s.surname || ""}')"
+          style="padding:10px; background:white; margin:5px 0; cursor:pointer; border-radius:8px; border:1px solid #ddd;">
+          👤 ${s.firstName || ""} ${s.surname || ""} <br>
+          <small>${studentId}</small>
+        </div>
+      `;
+    });
+
+  });
+}
+
+/* CHAT ID FORMAT (IMPORTANT) */
+function makeChatId(studentId){
+  const ids = [teacherId, studentId].sort();
+  return ids.join("_");
+}
+
+/* OPEN CHAT */
+function openChat(studentId, studentName){
+
+  currentStudent = studentId;
+  currentChatId = makeChatId(studentId);
+
+  document.getElementById("chatTitle").innerText = studentName;
+
+  // ✅ MARK AS READ (THIS FIXES YOUR DOT ISSUE)
+  db.ref("chats/private/" + currentChatId + "/lastRead/" + teacherId)
+    .set(Date.now());
+
+  const box = document.getElementById("chatBox");
+  box.innerHTML = "Loading...";
+
+  db.ref("chats/private/" + currentChatId + "/messages")
+    .off();
+
+  db.ref("chats/private/" + currentChatId + "/messages")
+    .on("value", snap => {
+
+      box.innerHTML = "";
+
+      if(!snap.exists()){
+        box.innerHTML = "<p>No messages yet</p>";
+        return;
+      }
+
+      snap.forEach(m => {
+
+        const msg = m.val();
+
+        const sender =
+          msg.senderId === teacherId
+            ? "You"
+            : (msg.senderName || "Student");
+
+        box.innerHTML += `
+          <div style="margin:6px 0; padding:8px; background:#f3f4f6; border-radius:8px;">
+            <b>${sender}:</b> ${msg.text}
+          </div>
+        `;
+      });
+
+      box.scrollTop = box.scrollHeight;
+    });
+}
+
+/* SEND MESSAGE */
+function sendMessage(){
+
+  const input = document.getElementById("msgInput");
+  const text = input.value.trim();
+
+  if(!text || !currentChatId) return;
+
+  const ref = db.ref("chats/private/" + currentChatId + "/messages");
+
+  ref.push({
+    senderId: teacherId,
+    receiverId: currentStudent,
+    role: "teacher",
+    text: text,
+    timestamp: Date.now()
+  });
+
+  input.value = "";
+
+  // ✅ KEEP ONLY LAST 50 MESSAGES
+  ref.once("value", snap => {
+
+    const messages = [];
+
+    snap.forEach(child => {
+      messages.push({ key: child.key, ...child.val() });
+    });
+
+    if (messages.length > 50) {
+
+      const excess = messages.length - 50;
+
+      for (let i = 0; i < excess; i++) {
+        ref.child(messages[i].key).remove();
+      }
+    }
+  });
+}
+
+function toggleMessages(){
+
+  const box = document.getElementById("messagesBox");
+
+  if(box.classList.contains("hidden")){
+    box.classList.remove("hidden");
+
+    // 🔥 user opened messages → clear badge
+    document.getElementById("msgBadge").style.display = "none";
+
+    loadStudents();
+
+  } else {
+    box.classList.add("hidden");
+  }
+}
+
+function listenUnreadMessages(){
+
+  db.ref("chats/private").on("child_added", chatSnap => {
+
+    db.ref("chats/private/" + chatSnap.key + "/messages")
+      .limitToLast(1)
+      .on("value", snap => {
+
+        snap.forEach(m => {
+
+          const msg = m.val();
+
+          if(msg.senderId && msg.senderId !== teacherId){
+
+            document.getElementById("msgBadge").style.display = "block";
+
+          }
+
+        });
+
+      });
+
+  });
+}
+
+
+
+
+loadProfile();
+loadAssignedClass();
+loadMyTimetable();
+loadAnnouncements();
+listenUnreadMessages();
+
+</script>
+
+</body>
+</html>

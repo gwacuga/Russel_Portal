@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Timetable</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+body{margin:0;font-family:Poppins;background:#f8fafc;}
+
+header{background:#7f1d1d;color:white;text-align:center;padding:15px;}
+
+.controls{
+  background:white;
+  padding:15px;
+  display:grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap:10px;
+  align-items:center;
+}
+
+select,input,button{
+  padding:10px;
+  border-radius:6px;
+  border:1px solid #ddd;
+}
+
+button{background:#7f1d1d;color:white;cursor:pointer;}
+
+.table-box{overflow-x:auto;padding:10px;}
+
+table{border-collapse:collapse;width:100%;min-width:900px;background:white;}
+
+th,td{border:1px solid #ddd;padding:6px;text-align:center;}
+th{background:#e2e8f0;}
+
+.lesson{background:#e0f2fe;}
+.break{background:#fef3c7;}
+.lunch{background:#fed7aa;}
+.error{background:#fecaca !important;} /* 🔴 RED */
+
+td select{width:100%;margin:2px 0;}
+@media print {
+  @page {
+    size: landscape;
+  }
+
+  body {
+    background: white;
+  }
+
+  .controls {
+    display: none;
+  }
+
+  table {
+    min-width: 1200px;
+  }
+}
+@media print{
+  .controls{display:none;}
+  body{background:white;}
+}
+
+@media(max-width:600px){
+  th,td{font-size:11px;}
+}
+/* ================= PRINT SETTINGS ================= */
+@media print {
+
+  @page {
+    size: A4 landscape;
+    margin: 10mm;
+  }
+
+  body {
+    background: white !important;
+  }
+
+  /* Hide buttons & controls */
+  .controls, header {
+    display: none !important;
+  }
+
+  /* Table fit */
+  table {
+    width: 100% !important;
+    table-layout: fixed;
+    font-size: 10px; /* 🔥 shrink text to fit */
+  }
+
+  th, td {
+    padding: 4px !important;
+    word-wrap: break-word;
+  }
+
+  /* Prevent breaking rows */
+  tr {
+    page-break-inside: avoid;
+  }
+
+  /* Make colors print */
+  .lesson {
+    background: #e0f2fe !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .break {
+    background: #fef3c7 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .lunch {
+    background: #fed7aa !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+@media print {
+  table {
+    transform: scale(0.9);
+    transform-origin: top left;
+  }
+}
+/* hidden on screen */
+.print-header {
+  display: none;
+  text-align: center;
+  margin: 10px 0;
+}
+
+/* show only when printing */
+@media print {
+
+  .print-header {
+    display: block;
+  }
+
+  @page {
+    size: A4 landscape;
+    margin: 10mm;
+  }
+
+  body {
+    background: white !important;
+  }
+
+  .controls, header {
+    display: none !important;
+  }
+
+  table {
+    width: 100% !important;
+    table-layout: fixed;
+    font-size: 10px;
+  }
+}
+.controls{
+  background:white;
+  padding:15px;
+  display:grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap:12px;
+}
+
+/* each field block */
+.control-group{
+  display:flex;
+  flex-direction:column;
+}
+
+.control-group label{
+  font-size:12px;
+  font-weight:600;
+  margin-bottom:4px;
+  color:#444;
+}
+
+.control-group input,
+.control-group select{
+  padding:10px;
+  border:1px solid #ddd;
+  border-radius:6px;
+}
+
+/* buttons span nicely */
+.buttons{
+  grid-column: span 2;
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+
+.buttons button{
+  flex:1;
+}
+.modal-overlay{
+  position:fixed;
+  top:0;left:0;
+  width:100%;height:100%;
+  background:rgba(0,0,0,0.5);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index:999;
+  visibility:hidden;
+  opacity:0;
+  transition:0.2s;
+}
+
+.modal-overlay.active{
+  visibility:visible;
+  opacity:1;
+}
+
+.modal-box{
+  background:white;
+  padding:20px;
+  border-radius:10px;
+  width:90%;
+  max-width:350px;
+  text-align:center;
+  box-shadow:0 10px 25px rgba(0,0,0,0.2);
+}
+
+.modal-box h3{
+  margin-bottom:10px;
+  color:#7f1d1d;
+}
+
+.modal-box p{
+  font-size:14px;
+  margin-bottom:15px;
+  color:#444;
+}
+
+.modal-box input{
+  width:100%;
+  padding:10px;
+  margin-bottom:15px;
+  border:1px solid #ddd;
+  border-radius:6px;
+}
+
+.modal-actions{
+  display:flex;
+  gap:10px;
+}
+
+.modal-actions button{
+  flex:1;
+  padding:10px;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+}
+
+#modalCancel{
+  background:#e5e7eb;
+}
+
+#modalOk{
+  background:#7f1d1d;
+  color:white;
+}
+.cell-wrap{
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+}
+
+.subject{
+  font-weight:600;
+  color:#0f172a;
+}
+
+.teacher{
+  font-size:12px;
+  color:#64748b;
+}
+
+/* mobile improvement */
+@media(max-width:600px){
+  table{
+    min-width:600px;
+  }
+
+  th,td{
+    font-size:10px;
+    padding:4px;
+  }
+}
+header{
+  position:relative;
+  background:#7f1d1d;
+  color:white;
+  text-align:center;
+  padding:15px;
+}
+
+/* back button */
+.back-btn{
+  position:absolute;
+  left:10px;
+  top:50%;
+  transform:translateY(-50%);
+  background:white;
+  color:#7f1d1d;
+  border:none;
+  padding:6px 10px;
+  border-radius:6px;
+  font-size:14px;
+  cursor:pointer;
+}
+
+.back-btn:hover{
+  opacity:0.9;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+   <button class="back-btn" onclick="goBack()">←</button>
+  <h2>School Timetable</h2>
+</header>
+
+<div class="print-header">
+  <h1 id="printSchoolName"></h1>
+  <h2 id="printGrade"></h2>
+  <h4 id="printTermYear"></h4>
+</div>
+
+<div class="controls">
+
+  <!-- TOP ROW: CLASS SELECTION (PRIMARY) -->
+  <div class="control-group">
+    <label>Class / Grade</label>
+    <select id="gradeSelect">
+      <option value="">Select Grade</option>
+      <option>Grade 1</option>
+      <option>Grade 2</option>
+      <option>Grade 3</option>
+      <option>Grade 4</option>
+      <option>Grade 5</option>
+      <option>Grade 6</option>
+      <option>Grade 7</option>
+      <option>Grade 8</option>
+      <option>Grade 9</option>
+    </select>
+  </div>
+
+  <!-- TERM -->
+  <div class="control-group">
+    <label>Term</label>
+    <input type="text" id="term" placeholder="e.g. Term 1">
+  </div>
+
+  <!-- YEAR -->
+  <div class="control-group">
+    <label>Year</label>
+    <input type="number" id="year" placeholder="e.g. 2026">
+  </div>
+
+  
+  <!-- ACTIONS -->
+  <div class="control-group buttons">
+    
+    <button onclick="loadTimetable()">Load</button>
+    
+    <button onclick="printTable()">🖨 Print</button>
+  </div>
+
+</div>
+
+<div class="table-box">
+<table id="table"></table>
+</div>
+<div id="modalOverlay" class="modal-overlay">
+  <div class="modal-box">
+    <h3 id="modalTitle"></h3>
+    <p id="modalMessage"></p>
+
+    <input id="modalInput" type="text" placeholder="" style="display:none;" />
+
+    <div class="modal-actions">
+      <button id="modalCancel">Cancel</button>
+      <button id="modalOk">OK</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<script>
+firebase.initializeApp({
+  databaseURL:"https://schooldb-1826c-default-rtdb.firebaseio.com/"
+});
+
+const db = firebase.database();
+const days = ["Monday","Tuesday","Wednesday","Thursday","Friday"];
+const table = document.getElementById("table");
+
+let teachers = {};
+let subjects = {};
+let scheduleGlobal = [];
+
+/* ========================= HELPER ========================= */
+async function timetableExists(grade, year, term){
+  const snap = await db.ref(`timetables/${grade}/${year}/${term}`).once("value");
+  return snap.exists();
+}
+
+/* ========================= LOAD DATA ========================= */
+async function loadData(grade){
+
+  const tSnap = await db.ref("teachers").once("value");
+  teachers = tSnap.val() || {};
+
+  const sSnap = await db.ref("learningAreas").once("value");
+  const all = sSnap.val() || {};
+
+  subjects = {};
+  Object.keys(all).forEach(id=>{
+    if(all[id].grade === grade){
+      subjects[id] = all[id];
+    }
+  });
+}
+
+/* ========================= GENERATE SCHEDULE ========================= */
+function generateSchedule(start, dur, count, sB, lB, lunchB){
+
+  let schedule = [];
+  let current = new Date(`2020-01-01T${start}`);
+
+  for(let i=1;i<=count;i++){
+
+    let end = new Date(current.getTime() + dur*60000);
+
+    schedule.push({
+      type:"lesson",
+      label: current.toTimeString().slice(0,5)+"-"+end.toTimeString().slice(0,5)
+    });
+
+    current = end;
+
+    if(i===2){
+      current = new Date(current.getTime()+sB*60000);
+      schedule.push({type:"break",label:"Short Break"});
+    }
+
+    if(i===4){
+      current = new Date(current.getTime()+lB*60000);
+      schedule.push({type:"break",label:"Tea Break"});
+    }
+
+    if(i===6){
+      current = new Date(current.getTime()+lunchB*60000);
+      schedule.push({type:"lunch",label:"Lunch"});
+    }
+  }
+
+  return schedule;
+}
+
+/* ========================= GENERATE TABLE ========================= */
+async function generateTable(){
+
+  const grade = gradeSelect.value;
+  const term = document.getElementById("term").value;
+  const year = document.getElementById("year").value;
+
+  if(!grade || !term || !year){
+    return alert("Select grade, term and year");
+  }
+
+  const exists = await timetableExists(grade, year, term);
+
+  if(exists){
+    await showAlert("Timetable already exists. You can only load and update it.");
+    return;
+  }
+
+  const start = startTime.value;
+  const dur = +duration.value;
+  const count = +lessons.value;
+
+  const sB = +shortBreak.value;
+  const lB = +longBreak.value;
+  const lunchB = +lunchBreak.value;
+
+  if(!start||!dur||!count||!sB||!lB||!lunchB)
+    return alert("Fill all fields");
+
+  await loadData(grade);
+
+  const schedule = generateSchedule(start,dur,count,sB,lB,lunchB);
+  scheduleGlobal = schedule;
+
+  renderTable(schedule, {});
+}
+
+/* ========================= RENDER TABLE ========================= */
+function renderTable(schedule, data){
+
+  let html = "<tr><th>Day</th>";
+
+  schedule.forEach(s=>{
+    html += `<th>${s.label}</th>`;
+  });
+
+  html += "</tr>";
+
+  days.forEach(day=>{
+
+    const rawData = data?.[day] || [];
+    const lessonData = rawData.filter(item => item?.type === "lesson");
+
+    html += `<tr><td>${day}</td>`;
+
+    let lessonIndex = 0;
+
+    schedule.forEach((slot)=>{
+
+      if(slot.type === "lesson"){
+
+        const cellData = lessonData[lessonIndex] || {};
+        lessonIndex++;
+
+        const subjectText = subjects[cellData.subject]?.code || "-";
+        const teacherText = teachers[cellData.teacher]?.surname || "-";
+
+        html += `
+        <td class="lesson">
+          <div class="cell-wrap">
+            <div class="subject">${subjectText}</div>
+            <div class="teacher">${teacherText}</div>
+          </div>
+        </td>`;
+      }
+
+      else if(slot.type === "break"){
+        html += `<td class="break">${slot.label}</td>`;
+      }
+
+      else if(slot.type === "lunch"){
+        html += `<td class="lunch">${slot.label}</td>`;
+      }
+
+    });
+
+    html += "</tr>";
+  });
+
+  table.innerHTML = html;
+
+  // ❌ REMOVE THESE (important)
+  // attachEvents();
+  // checkConflicts();
+}
+
+/* ========================= EVENTS ========================= */
+function attachEvents(){
+
+  document.querySelectorAll(".subject").forEach(sel=>{
+    sel.onchange = function(){
+
+      const td = this.closest("td");
+      const teacherSel = td.querySelector(".teacher");
+
+      teacherSel.innerHTML = `<option value="">Teacher</option>`;
+
+      Object.keys(teachers).forEach(id=>{
+        teacherSel.innerHTML += `
+          <option value="${id}">
+            ${teachers[id].surname} (${id})
+          </option>`;
+      });
+    };
+  });
+
+  document.querySelectorAll(".teacher").forEach(sel=>{
+    sel.onchange = checkConflicts;
+  });
+}
+
+/* ========================= CONFLICT CHECK ========================= */
+function checkConflicts(){
+
+  const rows = table.querySelectorAll("tr");
+  let slots = {};
+
+  rows.forEach((row,i)=>{
+    if(i===0) return;
+
+    row.querySelectorAll("td").forEach((cell,j)=>{
+
+      const teacher = cell.querySelector(".teacher")?.value;
+      cell.classList.remove("error");
+
+      if(!teacher) return;
+
+      if(!teachers[teacher]){
+        cell.classList.add("error");
+      }
+
+      if(!slots[j]) slots[j] = [];
+
+      if(slots[j].includes(teacher)){
+        cell.classList.add("error");
+      } else {
+        slots[j].push(teacher);
+      }
+    });
+  });
+}
+
+
+/* ========================= LOAD ========================= */
+async function loadTimetable(){
+
+  const grade = gradeSelect.value;
+  const term = document.getElementById("term").value;
+  const year = document.getElementById("year").value;
+
+  if(!grade || !term || !year){
+    return alert("Select grade, term and year");
+  }
+
+  await loadData(grade);
+
+  const snap = await db.ref(`timetables/${grade}/${year}/${term}`).once("value");
+  const saved = snap.val();
+
+  if(!saved){
+    return alert("No timetable found");
+  }
+
+  const schedule = saved.schedule;
+  const data = saved.data;
+
+  if(!schedule || !data){
+    return alert("Timetable incomplete");
+  }
+
+  scheduleGlobal = schedule;
+
+  renderTable(schedule, data);
+}
+
+
+/* ========================= PRINT ========================= */
+function printTable(){
+
+  const schoolName = "Russel Academy";
+  const grade = document.getElementById("gradeSelect").value;
+  const term = document.getElementById("term").value;
+  const year = document.getElementById("year").value;
+
+  if(!grade){
+    alert("Select grade first");
+    return;
+  }
+
+  document.getElementById("printSchoolName").textContent = schoolName;
+  document.getElementById("printGrade").textContent = grade;
+  document.getElementById("printTermYear").textContent =
+    `${term || "-"} | Year ${year || "-"}`;
+
+  setTimeout(() => {
+    window.print();
+  }, 100);
+}
+const modal = document.getElementById("modalOverlay");
+const modalTitle = document.getElementById("modalTitle");
+const modalMessage = document.getElementById("modalMessage");
+const modalInput = document.getElementById("modalInput");
+const modalOk = document.getElementById("modalOk");
+const modalCancel = document.getElementById("modalCancel");
+
+function showAlert(message){
+  return new Promise(resolve=>{
+    modalTitle.textContent = "Notice";
+    modalMessage.textContent = message;
+    modalInput.style.display = "none";
+
+    modal.classList.add("active");
+
+    modalOk.onclick = () => {
+      modal.classList.remove("active");
+      resolve(true);
+    };
+
+    modalCancel.style.display = "none";
+  });
+}
+
+function showConfirm(message){
+  return new Promise(resolve=>{
+    modalTitle.textContent = "Confirm Action";
+    modalMessage.textContent = message;
+    modalInput.style.display = "none";
+
+    modal.classList.add("active");
+    modalCancel.style.display = "block";
+
+    modalOk.onclick = () => {
+      modal.classList.remove("active");
+      resolve(true);
+    };
+
+    modalCancel.onclick = () => {
+      modal.classList.remove("active");
+      resolve(false);
+    };
+  });
+}
+
+function showPrompt(message, placeholder=""){
+  return new Promise(resolve=>{
+    modalTitle.textContent = "Verification Required";
+    modalMessage.textContent = message;
+    modalInput.style.display = "block";
+    modalInput.value = "";
+    modalInput.placeholder = placeholder;
+
+    modal.classList.add("active");
+    modalCancel.style.display = "block";
+
+    modalOk.onclick = () => {
+      const value = modalInput.value;
+      modal.classList.remove("active");
+      resolve(value);
+    };
+
+    modalCancel.onclick = () => {
+      modal.classList.remove("active");
+      resolve(null);
+    };
+  });
+}
+
+function goBack(){
+  if(document.referrer){
+    window.history.back();
+  } else {
+    window.location.href = "student.html"; 
+    // change this to your dashboard page if needed
+  }
+}
+</script>
+
+</body>
+</html>

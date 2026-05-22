@@ -1,0 +1,248 @@
+<!-- ========================= FILE 1: teacher-assignment.html ========================= -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teacher Assignment System</title>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px;font-family:Arial;background:#f4f6f9}
+.card{max-width:700px;margin:auto;background:#fff;padding:20px;border-radius:12px}
+h2,h3{margin-top:0}
+select,button{
+  width:100%;
+  padding:10px;
+  margin:8px 0;
+  border:1px solid #ccc;
+  border-radius:8px;
+}
+button{cursor:pointer;background:#222;color:#fff}
+button:hover{opacity:.9}
+.item{
+  padding:12px;
+  border-bottom:1px solid #eee;
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+}
+.small{font-size:13px;color:#555}
+.actions button{
+  width:auto;
+  margin:2px;
+  padding:6px 10px;
+}
+@media(max-width:700px){
+  .item{flex-direction:column}
+}
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h2>Teacher Assignment System</h2>
+
+  <select id="gradeSelect"></select>
+  <select id="subjectSelect"></select>
+  <select id="teacherSelect"></select>
+
+  <button onclick="saveAssignment()">Save Assignment</button>
+
+  <hr>
+  <h3>Assignments</h3>
+  <div id="list">Loading...</div>
+</div>
+
+<script>
+const firebaseConfig = {
+  apiKey:"YOUR_API_KEY",
+  authDomain:"schooldb-1826c.firebaseapp.com",
+  databaseURL:"https://schooldb-1826c-default-rtdb.firebaseio.com",
+  projectId:"schooldb-1826c"
+};
+
+if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+let subjects = [];
+let teachers = [];
+let editKey = null;
+
+function makeId(code, grade){
+  return (String(code||"") + "_" + String(grade||""))
+    .toLowerCase()
+    .replace(/\s+/g,"")
+    .trim();
+}
+
+function safe(v){
+  return String(v || "").trim();
+}
+
+/* LOAD EVERYTHING */
+async function loadAll(){
+  try{
+    const [subSnap, teacherSnap] = await Promise.all([
+      db.ref("learningAreas").once("value"),
+      db.ref("teachers").once("value")
+    ]);
+
+    subjects = [];
+    subSnap.forEach(c=>{
+      const d = c.val() || {};
+      d.subjectId = makeId(d.code, d.grade);
+      subjects.push(d);
+    });
+
+    teachers = [];
+    teacherSnap.forEach(c=>{
+      teachers.push(c.val());
+    });
+
+    loadGrades();
+    loadAssignments();
+
+  }catch(err){
+    alert(err.message);
+  }
+}
+
+/* LOAD GRADES */
+function loadGrades(){
+  const grades = [...new Set(subjects.map(s=>s.grade))];
+
+  gradeSelect.innerHTML = `<option value="">Select Grade</option>`;
+
+  grades.forEach(g=>{
+    const op = document.createElement("option");
+    op.value = g;
+    op.textContent = g;
+    gradeSelect.appendChild(op);
+  });
+}
+
+gradeSelect.addEventListener("change", loadSubjects);
+
+/* LOAD SUBJECTS + TEACHERS */
+function loadSubjects(){
+
+  const grade = gradeSelect.value;
+
+  subjectSelect.innerHTML = "";
+  teacherSelect.innerHTML = "";
+
+  subjects
+    .filter(s=>s.grade === grade)
+    .forEach(s=>{
+      const op = document.createElement("option");
+      op.value = s.subjectId;
+      op.textContent = s.name;
+      subjectSelect.appendChild(op);
+    });
+
+  teachers.forEach(t=>{
+    const op = document.createElement("option");
+    op.value = t.staffId;
+    op.textContent = `${safe(t.firstName)} ${safe(t.surname)}`;
+    teacherSelect.appendChild(op);
+  });
+}
+
+/* SAVE / UPDATE */
+async function saveAssignment(){
+
+  const grade = gradeSelect.value;
+  const subjectId = subjectSelect.value;
+  const teacherId = teacherSelect.value;
+
+  if(!grade || !subjectId || !teacherId){
+    alert("Select all fields");
+    return;
+  }
+
+  const key = editKey || (teacherId + "_" + subjectId + "_" + grade).replace(/\s+/g,"");
+
+  await db.ref("classSubjectTeachers/" + key).set({
+    grade,
+    subjectId,
+    teacherId
+  });
+
+  editKey = null;
+  alert("Saved successfully");
+  loadAssignments();
+}
+
+/* LOAD ASSIGNMENTS */
+async function loadAssignments(){
+
+  const box = document.getElementById("list");
+  box.innerHTML = "Loading...";
+
+  const snap = await db.ref("classSubjectTeachers").once("value");
+
+  box.innerHTML = "";
+
+  if(!snap.exists()){
+    box.innerHTML = "No assignments yet";
+    return;
+  }
+
+  snap.forEach(c=>{
+    const key = c.key;
+    const d = c.val();
+
+    const sub = subjects.find(s=>s.subjectId === d.subjectId);
+    const teacher = teachers.find(t=>t.staffId === d.teacherId);
+
+    const div = document.createElement("div");
+    div.className = "item";
+
+    div.innerHTML = `
+      <div>
+        <b>${safe(d.grade)}</b> - ${sub ? sub.name : d.subjectId}<br>
+        <span class="small">${teacher ? teacher.firstName + " " + teacher.surname : d.teacherId}</span>
+      </div>
+
+      <div class="actions">
+        <button onclick="editAssignment('${key}','${safe(d.grade)}','${safe(d.subjectId)}','${safe(d.teacherId)}')">Edit</button>
+        <button onclick="deleteAssignment('${key}')">Delete</button>
+      </div>
+    `;
+
+    box.appendChild(div);
+  });
+}
+
+/* EDIT */
+function editAssignment(key, grade, subjectId, teacherId){
+
+  editKey = key;
+
+  gradeSelect.value = grade;
+  loadSubjects();
+
+  setTimeout(()=>{
+    subjectSelect.value = subjectId;
+    teacherSelect.value = teacherId;
+  },100);
+}
+
+/* DELETE */
+async function deleteAssignment(key){
+
+  if(!confirm("Delete assignment?")) return;
+
+  await db.ref("classSubjectTeachers/" + key).remove();
+  loadAssignments();
+}
+
+loadAll();
+</script>
+
+</body>
+</html>

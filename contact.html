@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Contact Us - Russel Academy</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+
+:root{
+  --primary:#7f1d1d;
+  --accent:#facc15;
+  --text:#1f2937;
+  --muted:#6b7280;
+  --bg:#fff7ed;
+}
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+body{
+  font-family:'Inter',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+
+/* NAV */
+nav{
+  background:var(--primary);
+  color:white;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:16px 40px;
+  flex-wrap:wrap;
+}
+
+.logo{
+  font-family:'Playfair Display',serif;
+  font-size:22px;
+  font-weight:700;
+}
+
+.menu{
+  display:flex;
+  list-style:none;
+  gap:15px;
+  flex-wrap:wrap;
+}
+
+.menu a{
+  color:white;
+  text-decoration:none;
+  font-size:14px;
+}
+
+/* HERO */
+.hero{
+  height:35vh;
+  background:
+    linear-gradient(rgba(0,0,0,0.65),rgba(0,0,0,0.65)),
+    url('https://images.unsplash.com/photo-1523240795612-9a054b0db644')
+    center/cover no-repeat;
+
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  color:white;
+  padding:20px;
+}
+
+.hero h1{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(28px,5vw,48px);
+}
+
+.hero p{
+  color:var(--accent);
+  margin-top:8px;
+}
+
+/* CONTAINER */
+.container{
+  max-width:1100px;
+  margin:auto;
+  padding:50px 15px;
+}
+
+/* GRID */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:20px;
+}
+
+/* CARD */
+.card{
+  background:white;
+  padding:22px;
+  border-radius:16px;
+  box-shadow:0 10px 25px rgba(0,0,0,0.08);
+}
+
+/* FORM */
+input, textarea{
+  width:100%;
+  padding:12px;
+  margin-top:10px;
+  border:1px solid #ddd;
+  border-radius:10px;
+  outline:none;
+  font-family:inherit;
+}
+
+textarea{
+  min-height:120px;
+  resize:none;
+}
+
+input:focus, textarea:focus{
+  border-color:var(--primary);
+  box-shadow:0 0 0 3px rgba(127,29,29,0.1);
+}
+
+button{
+  margin-top:12px;
+  width:100%;
+  padding:12px;
+  border:none;
+  border-radius:10px;
+  background:var(--primary);
+  color:white;
+  font-weight:600;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+button:hover{
+  background:#5b1515;
+}
+
+/* CONTACT INFO */
+.info p{
+  margin-bottom:10px;
+  color:var(--muted);
+}
+
+/* MAP */
+iframe{
+  width:100%;
+  height:250px;
+  border:none;
+  border-radius:14px;
+}
+
+/* FOOTER */
+footer{
+  background:#78350f;
+  color:white;
+  text-align:center;
+  padding:20px;
+  margin-top:40px;
+}
+
+/* MOBILE */
+@media(max-width:768px){
+  nav{
+    flex-direction:column;
+    text-align:center;
+  }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Russel Academy</div>
+
+  <ul class="menu">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="about-history.html">About</a></li>
+    <li><a href="academics.html">Academics</a></li>
+    <li><a href="student-life.html">Student Life</a></li>
+    <li><a href="news-events.html">News</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div>
+    <h1>Contact Us</h1>
+    <p>We are here to help you</p>
+  </div>
+</section>
+
+<!-- CONTENT -->
+<div class="container">
+
+  <div class="grid">
+
+    <!-- CONTACT INFO -->
+    <div class="card info">
+      <h2 style="color:#7f1d1d;margin-bottom:12px;">Get in Touch</h2>
+
+      <p>📍 Russel Academy, Kenya</p>
+      <p>📞 +254 700 000 000</p>
+      <p>📧 info@russelacademy.ac.ke</p>
+      <p>🕒 Mon - Fri: 8:00 AM - 5:00 PM</p>
+
+      <br>
+
+      <iframe
+        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d..."
+        loading="lazy">
+      </iframe>
+
+    </div>
+
+    <!-- CONTACT FORM -->
+    <div class="card">
+
+      <h2 style="color:#7f1d1d;margin-bottom:12px;">Send Message</h2>
+
+      <input type="text" placeholder="Your Name">
+      <input type="email" placeholder="Your Email">
+      <input type="text" placeholder="Subject">
+
+      <textarea placeholder="Your Message"></textarea>
+
+      <button onclick="sendMessage()">
+        Send Message
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer>
+  © 2026 Russel Academy. All rights reserved.
+</footer>
+
+<script>
+
+function sendMessage(){
+  alert("Message sent successfully (demo)");
+}
+
+</script>
+
+</body>
+</html>

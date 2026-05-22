@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>Private Chat</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap"
+rel="stylesheet">
+
+<style>
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Poppins;
+}
+
+body{
+  background:#f8fafc;
+  display:flex;
+  flex-direction:column;
+  height:100vh;
+}
+
+/* HEADER */
+
+.header{
+  background:#7f1d1d;
+  color:white;
+  padding:15px 20px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.header h2{
+  font-size:18px;
+}
+
+/* CHAT */
+
+.chat-box{
+  flex:1;
+  overflow-y:auto;
+  padding:20px;
+}
+
+/* MESSAGE */
+
+.message{
+  margin-bottom:15px;
+  max-width:80%;
+}
+
+.message .name{
+  font-size:12px;
+  margin-bottom:5px;
+  color:#7f1d1d;
+  font-weight:600;
+}
+
+.message .bubble{
+  background:white;
+  padding:12px;
+  border-radius:12px;
+  box-shadow:0 5px 10px rgba(0,0,0,0.08);
+}
+
+.mine{
+  margin-left:auto;
+}
+
+.mine .bubble{
+  background:#7f1d1d;
+  color:white;
+}
+
+/* SEND BOX */
+
+.send-box{
+  background:white;
+  padding:15px;
+  display:flex;
+  gap:10px;
+  border-top:1px solid #ddd;
+}
+
+.send-box input{
+  flex:1;
+  padding:12px;
+  border-radius:10px;
+  border:1px solid #ddd;
+}
+
+.send-box button{
+  background:#7f1d1d;
+  color:white;
+  border:none;
+  padding:12px 18px;
+  border-radius:10px;
+  cursor:pointer;
+}
+
+.send-box button:hover{
+  background:#5a1414;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+
+<div class="header">
+
+  <h2 id="chatTitle">
+    Private Chat
+  </h2>
+
+  <button onclick="history.back()">
+    Back
+  </button>
+
+</div>
+
+<!-- MESSAGES -->
+
+<div class="chat-box"
+id="messages"></div>
+
+<!-- SEND -->
+
+<div class="send-box">
+
+  <input type="text"
+  id="msg"
+  placeholder="Type message...">
+
+  <button onclick="sendMessage()">
+    Send
+  </button>
+
+</div>
+
+<!-- FIREBASE -->
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<script>
+
+firebase.initializeApp({
+
+  databaseURL:
+  "https://schooldb-1826c-default-rtdb.firebaseio.com/"
+
+});
+
+const db = firebase.database();
+
+/* URL PARAMS */
+
+const params =
+new URLSearchParams(location.search);
+
+const teacherId =
+params.get("teacher");
+
+const studentId =
+params.get("student");
+
+/* SESSION */
+
+const loggedStudent =
+localStorage.getItem("admissionNo");
+
+const loggedTeacher =
+localStorage.getItem("teacher");
+
+/* GLOBALS */
+
+let currentUserId = "";
+let currentUserName = "";
+
+let targetId = "";
+let targetName = "";
+
+let chatId = "";
+
+/* GENERATE CHAT ID */
+
+function getChatId(a,b){
+
+  return [a,b].sort().join("_");
+
+}
+
+/* INIT */
+
+async function init(){
+
+  /* STUDENT LOGGED IN */
+
+  if(loggedStudent){
+
+    currentUserId = loggedStudent;
+
+    const snap = await db
+    .ref("students/" + loggedStudent)
+    .once("value");
+
+    const s = snap.val();
+
+    currentUserName =
+    (s.firstName || "") +
+    " " +
+    (s.surname || "");
+
+    targetId = teacherId;
+
+    const tSnap = await db
+    .ref("teachers/" + teacherId)
+    .once("value");
+
+    const t = tSnap.val();
+
+    targetName =
+    (t.firstName || "") +
+    " " +
+    (t.surname || "");
+
+  }
+
+  /* TEACHER LOGGED IN */
+
+  else if(loggedTeacher){
+
+    currentUserId = loggedTeacher;
+
+    const snap = await db
+    .ref("teachers/" + loggedTeacher)
+    .once("value");
+
+    const t = snap.val();
+
+    currentUserName =
+    (t.firstName || "") +
+    " " +
+    (t.surname || "");
+
+    targetId = studentId;
+
+    const sSnap = await db
+    .ref("students/" + studentId)
+    .once("value");
+
+    const s = sSnap.val();
+
+    targetName =
+    (s.firstName || "") +
+    " " +
+    (s.surname || "");
+
+  }
+
+  else{
+
+    alert("Login required");
+
+    location.href = "login.html";
+
+    return;
+
+  }
+
+  /* CHAT ID */
+
+  chatId =
+  getChatId(currentUserId,targetId);
+
+  document.getElementById("chatTitle")
+  .innerText = targetName;
+
+  loadMessages();
+
+}
+
+/* LOAD MESSAGES */
+
+function loadMessages(){
+
+  const box =
+  document.getElementById("messages");
+
+  db.ref("chats/private/" + chatId + "/messages")
+  .on("child_added", snap => {
+
+    const m = snap.val();
+
+    const mine =
+    m.senderId === currentUserId;
+
+    box.innerHTML += `
+
+      <div class="message ${mine ? 'mine':''}">
+
+        <div class="name">
+          ${m.senderName}
+        </div>
+
+        <div class="bubble">
+          ${m.text}
+        </div>
+
+      </div>
+
+    `;
+
+    box.scrollTop = box.scrollHeight;
+
+  });
+
+}
+
+/* SEND MESSAGE */
+
+function sendMessage(){
+
+  const input = document.getElementById("msg");
+  const text = input.value.trim();
+
+  if(!text) return;
+
+  db.ref("chats/private/" + chatId + "/messages")
+  .push({
+    senderId: currentUserId,
+    senderName: currentUserName,
+    text: text,
+    timestamp: Date.now()
+  });
+
+  input.value = "";
+}
+
+init();
+
+</script>
+
+</body>
+</html>

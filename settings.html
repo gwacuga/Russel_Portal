@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Settings - Admin Panel</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+body{
+  margin:0;
+  font-family:Poppins;
+  background:#f8fafc;
+}
+
+/* TOP BAR */
+.topbar{
+  background:#7f1d1d;
+  color:white;
+  padding:15px 20px;
+  font-size:18px;
+  font-weight:600;
+}
+
+/* LAYOUT */
+.container{
+  display:flex;
+  min-height:calc(100vh - 60px);
+}
+
+/* SIDEBAR */
+.sidebar{
+  width:260px;
+  background:#fff;
+  border-right:1px solid #ddd;
+  padding:15px;
+}
+
+.sidebar h3{
+  margin-top:0;
+  color:#7f1d1d;
+}
+
+.sidebar a{
+  display:block;
+  padding:10px;
+  margin:5px 0;
+  text-decoration:none;
+  color:#333;
+  border-radius:6px;
+}
+
+.sidebar a:hover{
+  background:#f3f4f6;
+}
+
+.sidebar a.active{
+  background:#7f1d1d;
+  color:white;
+}
+
+/* CONTENT */
+.content{
+  flex:1;
+  padding:20px;
+}
+
+.card{
+  background:white;
+  padding:20px;
+  border-radius:10px;
+  box-shadow:0 5px 15px rgba(0,0,0,0.05);
+  margin-bottom:20px;
+}
+
+h2{
+  color:#7f1d1d;
+}
+
+/* INPUTS */
+input, select, button{
+  width:100%;
+  padding:10px;
+  margin:8px 0;
+  border-radius:6px;
+  border:1px solid #ddd;
+}
+
+button{
+  background:#7f1d1d;
+  color:white;
+  cursor:pointer;
+}
+
+button:hover{
+  background:#5a1414;
+}
+
+/* MOBILE */
+@media(max-width:768px){
+  .container{
+    flex-direction:column;
+  }
+
+  .sidebar{
+    width:100%;
+    display:flex;
+    overflow-x:auto;
+  }
+
+  .sidebar a{
+    flex:1;
+    text-align:center;
+    white-space:nowrap;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="topbar">
+  Admin Settings Panel
+</div>
+
+<div class="container">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <h3>Settings</h3>
+
+    <a href="admin.html">Dashboard</a>
+    <a href="#" onclick="showSection('learning')">⚙️Learning Areas</a>
+    <a href="grading.html">⚙️ Grading System</a>
+    <a href="feesetting.html">⚙️ Fee Settings</a>
+    <a href="#" onclick="showSection('teachers')">⚙️Teachers Rules</a>
+    <a href="#" onclick="showSection('timetable')">⚙️Timetable Rules</a>
+    <a href="#" onclick="showSection('system')">⚙️System Settings</a>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div id="dashboard" class="card">
+      <h2>Welcome Admin</h2>
+      <p>Select a setting from the left menu.</p>
+    </div>
+
+    <!-- LEARNING AREAS -->
+    <div id="learning" class="card" style="display:none;">
+      <h2>Learning Areas</h2>
+
+      <input type="text" id="subjectName" placeholder="Subject Name">
+      <input type="text" id="subjectCode" placeholder="Subject Code">
+      <select id="subjectGrade">
+        <option value="">Select Grade</option>
+        <option>Grade 1</option>
+        <option>Grade 2</option>
+        <option>Grade 3</option>
+        <option>Grade 4</option>
+        <option>Grade 5</option>
+        <option>Grade 6</option>
+        <option>Grade 7</option>
+        <option>Grade 8</option>
+        <option>Grade 9</option>
+      </select>
+
+      <button onclick="saveLearningArea()">Save</button>
+    </div>
+
+    <!-- GRADING SYSTEM -->
+    <div id="grading" class="card" style="display:none;">
+      <h2>Grading System (Per Learning Area)</h2>
+
+      <select id="gradeSubject">
+        <option value="">Select Learning Area</option>
+      </select>
+
+      <input type="number" placeholder="A (80 - 100)" id="gradeA">
+      <input type="number" placeholder="B (70 - 79)" id="gradeB">
+      <input type="number" placeholder="C (60 - 69)" id="gradeC">
+      <input type="number" placeholder="D (50 - 59)" id="gradeD">
+      <input type="number" placeholder="E (Below 50)" id="gradeE">
+
+      <button onclick="saveGrading()">Save Grading System</button>
+    </div>
+
+    <!-- OTHER -->
+    <div id="teachers" class="card" style="display:none;">
+      <h2>Teacher Rules</h2>
+      <p>Coming soon...</p>
+    </div>
+
+    <div id="timetable" class="card" style="display:none;">
+      <h2>Timetable Rules</h2>
+      <p>Coming soon...</p>
+    </div>
+
+    <div id="system" class="card" style="display:none;">
+      <h2>System Settings</h2>
+      <p>Coming soon...</p>
+    </div>
+
+  </div>
+</div>
+
+<script>
+function showSection(id){
+
+  document.querySelectorAll('.card').forEach(c=>{
+    c.style.display = 'none';
+  });
+
+  document.getElementById(id).style.display = 'block';
+}
+
+/* LOAD learning areas into grading dropdown */
+const dbRef = "https://schooldb-1826c-default-rtdb.firebaseio.com/learningAreas.json";
+
+fetch(dbRef)
+.then(res=>res.json())
+.then(data=>{
+  const select = document.getElementById("gradeSubject");
+
+  for(let id in data){
+    let opt = document.createElement("option");
+    opt.value = id;
+    opt.textContent = data[id].name + " (" + data[id].code + ")";
+    select.appendChild(opt);
+  }
+});
+
+/* SAVE learning area */
+function saveLearningArea(){
+  alert("Hook Firebase save here (same logic you already use)");
+}
+
+/* SAVE grading */
+function saveGrading(){
+  alert("Hook Firebase grading system here");
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Russel Academy</title>
+
+  <!-- FONT -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:'Poppins',sans-serif;
+    }
+
+    html{
+      scroll-behavior:smooth;
+    }
+
+    body{
+      background:#fff7ed;
+      color:#1f2937;
+      overflow-x:hidden;
+    }
+
+    a{
+      text-decoration:none;
+    }
+
+    /* NAVBAR */
+
+    nav{
+      background:#7f1d1d;
+      color:white;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:15px 40px;
+      position:sticky;
+      top:0;
+      z-index:1000;
+      box-shadow:0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    .logo{
+      font-size:24px;
+      font-weight:700;
+      letter-spacing:0.5px;
+    }
+
+    .nav-right{
+      display:flex;
+      align-items:center;
+      gap:15px;
+    }
+
+    .portal-btn{
+      background:#facc15;
+      color:black;
+      padding:10px 18px;
+      border-radius:8px;
+      font-weight:600;
+      transition:0.3s;
+    }
+
+    .portal-btn:hover{
+      background:#eab308;
+      transform:translateY(-2px);
+    }
+
+    .menu{
+      list-style:none;
+      display:flex;
+      align-items:center;
+      gap:5px;
+      z-index:999;
+      transition:0.3s ease;
+    }
+
+    .menu li{
+      position:relative;
+    }
+
+    .menu a{
+      color:white;
+      padding:12px 14px;
+      display:block;
+      position:relative;
+      font-size:15px;
+    }
+
+    .menu a::after{
+      content:'';
+      position:absolute;
+      left:0;
+      bottom:0;
+      width:0%;
+      height:2px;
+      background:#facc15;
+      transition:0.3s;
+    }
+
+    .menu a:hover::after{
+      width:100%;
+    }
+
+    /* DROPDOWN */
+
+    .dropdown-menu{
+      display:none;
+      position:absolute;
+      top:100%;
+      left:0;
+      background:#7f1d1d;
+      min-width:220px;
+      border-radius:0 0 10px 10px;
+      overflow:hidden;
+      box-shadow:0 10px 20px rgba(0,0,0,0.2);
+    }
+
+    .dropdown:hover .dropdown-menu{
+      display:block;
+    }
+
+    .dropdown-menu li a{
+      padding:12px 15px;
+      border-bottom:1px solid rgba(255,255,255,0.08);
+    }
+
+    .dropdown-menu li a:hover{
+      background:#991b1b;
+    }
+
+    .menu-toggle{
+      display:none;
+      font-size:28px;
+      cursor:pointer;
+      user-select:none;
+    }
+
+    /* HERO */
+
+    .hero{
+      height:92vh;
+      background:
+      linear-gradient(rgba(0,0,0,0.65),rgba(0,0,0,0.65)),
+      url('https://images.unsplash.com/photo-1588072432836-e10032774350')
+      center/cover no-repeat;
+
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      text-align:center;
+      color:white;
+      padding:20px;
+    }
+
+    .hero-content{
+      max-width:800px;
+      animation:fadeIn 1s ease;
+    }
+
+    .hero h2{
+      font-size:52px;
+      margin-bottom:15px;
+    }
+
+    .hero p{
+      color:#facc15;
+      font-size:20px;
+      margin-bottom:30px;
+    }
+
+    .hero-buttons{
+      display:flex;
+      justify-content:center;
+      gap:15px;
+      flex-wrap:wrap;
+    }
+
+    .hero button{
+      padding:14px 26px;
+      border:none;
+      border-radius:8px;
+      cursor:pointer;
+      font-size:15px;
+      font-weight:600;
+      transition:0.3s;
+    }
+
+    .btn-primary{
+      background:#facc15;
+      color:black;
+    }
+
+    .btn-primary:hover{
+      background:#eab308;
+      transform:translateY(-3px);
+    }
+
+    .btn-secondary{
+      background:transparent;
+      border:2px solid white;
+      color:white;
+    }
+
+    .btn-secondary:hover{
+      background:white;
+      color:black;
+    }
+
+    /* SECTIONS */
+
+    .section{
+      padding:80px 20px;
+      text-align:center;
+    }
+
+    .section-title{
+      color:#7f1d1d;
+      font-size:36px;
+      margin-bottom:15px;
+    }
+
+    .section-subtitle{
+      max-width:700px;
+      margin:auto;
+      color:#4b5563;
+      line-height:1.8;
+    }
+
+    /* FEATURES */
+
+    .features{
+      margin-top:40px;
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+      gap:25px;
+      max-width:1100px;
+      margin-inline:auto;
+    }
+
+    .card{
+      background:white;
+      padding:30px 25px;
+      border-radius:18px;
+      box-shadow:0 10px 25px rgba(0,0,0,0.08);
+      transition:0.3s;
+    }
+
+    .card:hover{
+      transform:translateY(-8px);
+    }
+
+    .card h3{
+      color:#78350f;
+      margin-bottom:12px;
+    }
+
+    .card p{
+      color:#4b5563;
+      line-height:1.7;
+      font-size:14px;
+    }
+
+    /* ANNOUNCEMENTS */
+
+    .announcement-section{
+      background:#ffffff;
+    }
+
+    .announcement-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+      gap:25px;
+      margin-top:40px;
+    }
+
+    .announcement-card{
+      background:white;
+      border-radius:18px;
+      padding:25px;
+      text-align:left;
+      box-shadow:0 10px 25px rgba(0,0,0,0.08);
+      border-top:5px solid #facc15;
+      transition:0.3s;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .announcement-card:hover{
+      transform:translateY(-6px);
+    }
+
+    .announcement-card::before{
+      content:'📢';
+      position:absolute;
+      top:15px;
+      right:15px;
+      font-size:34px;
+      opacity:0.08;
+    }
+
+    .announcement-card h3{
+      color:#7f1d1d;
+      margin-bottom:12px;
+      font-size:20px;
+    }
+
+    .announcement-card p{
+      color:#374151;
+      line-height:1.8;
+      font-size:14px;
+    }
+
+    .announcement-footer{
+      margin-top:20px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .announcement-badge{
+      background:#7f1d1d;
+      color:white;
+      padding:6px 14px;
+      border-radius:20px;
+      font-size:11px;
+      font-weight:600;
+    }
+
+    .announcement-date{
+      color:gray;
+      font-size:12px;
+    }
+
+    .empty-announcement{
+      padding:50px;
+      text-align:center;
+      color:gray;
+      width:100%;
+    }
+
+    /* LOADER */
+
+    .loader{
+      width:45px;
+      height:45px;
+      border:4px solid #eee;
+      border-top:4px solid #7f1d1d;
+      border-radius:50%;
+      margin:auto;
+      animation:spin 1s linear infinite;
+    }
+
+    @keyframes spin{
+      100%{
+        transform:rotate(360deg);
+      }
+    }
+
+    @keyframes fadeIn{
+      from{
+        opacity:0;
+        transform:translateY(20px);
+      }
+      to{
+        opacity:1;
+        transform:translateY(0);
+      }
+    }
+
+    /* FOOTER */
+
+    footer{
+      background:#78350f;
+      color:white;
+      text-align:center;
+      padding:25px;
+      margin-top:30px;
+    }
+
+    /* MOBILE */
+
+    @media(max-width:900px){
+
+      nav{
+        padding:15px 20px;
+      }
+
+      .menu-toggle{
+        display:block;
+      }
+
+      .menu{
+        position:absolute;
+        top:72px;
+        left:0;
+        width:100%;
+        background:#7f1d1d;
+        flex-direction:column;
+        align-items:flex-start;
+        display:none;
+        padding-bottom:10px;
+      }
+
+      .menu.active{
+        display:flex;
+      }
+
+      .menu li{
+        width:100%;
+      }
+
+      .menu a{
+        width:100%;
+        padding:15px 20px;
+      }
+
+      .menu a::after{
+        display:none;
+      }
+
+      .dropdown-menu{
+        position:static;
+        width:100%;
+        display:none;
+        background:#6b1515;
+        border-radius:0;
+        box-shadow:none;
+      }
+
+      .hero h2{
+        font-size:34px;
+      }
+
+      .hero p{
+        font-size:16px;
+      }
+
+      .section-title{
+        font-size:28px;
+      }
+
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+
+  <nav>
+
+    <div class="logo">
+      Russel Academy
+    </div>
+
+    <div class="nav-right">
+
+      <a href="login.html" class="portal-btn">
+        Portal
+      </a>
+
+      <div class="menu-toggle" onclick="toggleMenu()">
+        ☰
+      </div>
+
+    </div>
+
+    <ul class="menu" id="menu">
+
+      <li class="dropdown">
+  <a href="about-history.html">About Us</a>
+
+  <ul class="dropdown-menu">
+
+    <li><a href="about-history.html#history">Our History</a></li>
+    <li><a href="about-history.html#mission">Mission & Vision</a></li>
+    <li><a href="about-history.html#leadership">Leadership</a></li>
+    <li><a href="about-history.html#facilities">Facilities</a></li>
+
+  </ul>
+</li>
+
+      <li class="dropdown">
+
+  <a href="academics.html">Academics</a>
+
+  <ul class="dropdown-menu">
+
+    <li><a href="academics.html#curriculum">Curriculum</a></li>
+    <li><a href="academics.html#departments">Departments</a></li>
+    <li><a href="academics.html#learning">Learning Areas</a></li>
+
+  </ul>
+
+</li>
+
+     <li class="dropdown">
+
+  <a href="admissions.html">Admissions</a>
+
+  <ul class="dropdown-menu">
+
+    <li><a href="admissions.html#apply">How to Apply</a></li>
+    <li><a href="admissions.html#requirements">Requirements</a></li>
+    <li><a href="admissions.html#fees">Fees Structure</a></li>
+
+  </ul>
+
+</li>
+
+      <li><a href="student-life.html#gallery">Student Life</a></li>
+      <li><a href="news-events.html#latest">News & Events</a></li>
+      <li><a href="contact.html">Contact</a></li>
+
+    </ul>
+
+  </nav>
+
+  <!-- HERO -->
+
+  <section class="hero">
+
+    <div class="hero-content">
+
+      <h2>
+        Welcome to Russel Academy
+      </h2>
+
+      <p>
+        Shaping Future Leaders Through Excellence
+      </p>
+
+      <div class="hero-buttons">
+
+        <button class="btn-primary"
+        onclick="location.href='apply.html'">
+          Apply Now
+        </button>
+
+        <button class="btn-secondary"
+        onclick="document.getElementById('about').scrollIntoView()">
+          Learn More
+        </button>
+
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- ABOUT -->
+
+  <section class="section" id="about">
+
+    <h2 class="section-title">
+      About Us
+    </h2>
+
+    <p class="section-subtitle">
+      Russel Academy is committed to excellence,
+      discipline, innovation and nurturing learners
+      into responsible future leaders.
+    </p>
+
+  </section>
+
+  <!-- FEATURES -->
+
+  <section class="section">
+
+    <h2 class="section-title">
+      Why Choose Us
+    </h2>
+
+    <div class="features">
+
+      <div class="card">
+
+        <h3>Qualified Teachers</h3>
+
+        <p>
+          Professional and dedicated staff committed
+          to learner success.
+        </p>
+
+      </div>
+
+      <div class="card">
+
+        <h3>Modern Learning</h3>
+
+        <p>
+          Interactive classrooms with digital
+          and practical learning experiences.
+        </p>
+
+      </div>
+
+      <div class="card">
+
+        <h3>Strong Discipline</h3>
+
+        <p>
+          We nurture character, integrity
+          and academic excellence.
+        </p>
+
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- ANNOUNCEMENTS -->
+
+  <section class="section announcement-section">
+
+    <h2 class="section-title">
+      Latest School Announcements
+    </h2>
+
+    <p class="section-subtitle">
+      Stay updated with important school communications,
+      notices and upcoming events.
+    </p>
+
+    <div class="announcement-grid"
+    id="announcementContainer">
+
+      <div class="empty-announcement">
+
+        <div class="loader"></div>
+
+        <p style="margin-top:15px;">
+          Loading announcements...
+        </p>
+
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- FOOTER -->
+
+  <footer>
+    <p>
+      © 2026 Russel Academy. All rights reserved.
+    </p>
+  </footer>
+
+  <!-- FIREBASE -->
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <script>
+
+    /* MOBILE MENU */
+
+    function toggleMenu(){
+
+      document
+      .getElementById("menu")
+      .classList.toggle("active");
+
+    }
+
+    /* MOBILE DROPDOWNS */
+
+    document.querySelectorAll(".dropdown > a")
+    .forEach(item => {
+
+      item.addEventListener("click", e => {
+
+        if(window.innerWidth <= 900){
+
+          e.preventDefault();
+
+          const submenu =
+          item.nextElementSibling;
+
+          submenu.style.display =
+          submenu.style.display === "block"
+          ? "none"
+          : "block";
+
+        }
+
+      });
+
+    });
+
+    /* FIREBASE CONFIG */
+
+    const firebaseConfig = {
+
+      apiKey: "YOUR_API_KEY",
+
+      authDomain:
+      "schooldb-1826c.firebaseapp.com",
+
+      databaseURL:
+      "https://schooldb-1826c-default-rtdb.firebaseio.com",
+
+      projectId:
+      "schooldb-1826c",
+
+      storageBucket:
+      "schooldb-1826c.appspot.com",
+
+      messagingSenderId:
+      "YOUR_MESSAGING_ID",
+
+      appId:
+      "YOUR_APP_ID"
+
+    };
+
+    firebase.initializeApp(firebaseConfig);
+
+    const db = firebase.database();
+
+    /* LOAD ANNOUNCEMENTS */
+
+    function loadAnnouncements(){
+
+      const container =
+      document.getElementById(
+        "announcementContainer"
+      );
+
+      const ref =
+      db.ref("announcements");
+
+      ref.off();
+
+      ref.on("value", snap => {
+
+        container.innerHTML = "";
+
+        if(!snap.exists()){
+
+          container.innerHTML = `
+
+            <div class="empty-announcement">
+              No announcements available
+            </div>
+
+          `;
+
+          return;
+
+        }
+
+        const announcements = [];
+
+        snap.forEach(child => {
+
+          announcements.push({
+
+            id: child.key,
+
+            ...child.val()
+
+          });
+
+        });
+
+        /* SORT NEWEST FIRST */
+
+        announcements.sort((a,b)=>
+
+          (b.timestamp || 0)
+          -
+          (a.timestamp || 0)
+
+        );
+
+        let count = 0;
+
+        announcements.forEach(a => {
+
+          if(
+
+            a.status === "active"
+            &&
+            a.audience === "general"
+
+          ){
+
+            count++;
+
+            const card =
+            document.createElement("div");
+
+            card.className =
+            "announcement-card";
+
+            card.innerHTML = `
+
+              <h3>
+                ${escapeHTML(
+                  a.title || "Announcement"
+                )}
+              </h3>
+
+              <p>
+                ${escapeHTML(
+                  a.message || ""
+                )}
+              </p>
+
+              <div class="announcement-footer">
+
+                <div class="announcement-badge">
+                  🌍 Public Notice
+                </div>
+
+                <div class="announcement-date">
+                  ${escapeHTML(
+                    a.createdAt || ""
+                  )}
+                </div>
+
+              </div>
+
+            `;
+
+            container.appendChild(card);
+
+          }
+
+        });
+
+        if(count === 0){
+
+          container.innerHTML = `
+
+            <div class="empty-announcement">
+              No public announcements available
+            </div>
+
+          `;
+
+        }
+
+      });
+
+    }
+
+    /* XSS PROTECTION */
+
+    function escapeHTML(text){
+
+      const div =
+      document.createElement("div");
+
+      div.innerText = text;
+
+      return div.innerHTML;
+
+    }
+
+    /* INIT */
+
+    loadAnnouncements();
+
+  </script>
+
+</body>
+</html>

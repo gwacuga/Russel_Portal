@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Dashboard - Russel Academy</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+* {
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Poppins',sans-serif;
+}
+
+body {
+  background:#fff7ed;
+  display:flex;
+}
+
+/* SIDEBAR */
+.sidebar {
+  width:250px;
+  background:#7f1d1d;
+  color:white;
+  height:100vh;
+  position:fixed;
+  left:0;
+  top:0;
+  padding:20px;
+}
+
+.sidebar h2 {
+  font-size:18px;
+  margin-bottom:20px;
+  color:#facc15;
+}
+
+.menu a {
+  display:block;
+  color:white;
+  text-decoration:none;
+  padding:12px;
+  border-radius:8px;
+  margin:5px 0;
+  transition:0.3s;
+}
+
+.menu a:hover {
+  background:#5a1414;
+}
+
+/* MAIN */
+.main {
+  margin-left:250px;
+  width:100%;
+  padding:20px;
+}
+
+/* TOP BAR */
+.topbar {
+  background:white;
+  padding:15px;
+  border-radius:12px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  box-shadow:0 5px 15px rgba(0,0,0,0.1);
+  border-left:5px solid #facc15;
+}
+
+/* PROFILE CARD */
+.profile {
+  margin-top:20px;
+  background:white;
+  padding:20px;
+  border-radius:12px;
+  display:flex;
+  align-items:center;
+  gap:20px;
+  box-shadow:0 10px 25px rgba(0,0,0,0.1);
+}
+
+.profile img {
+  width:90px;
+  height:90px;
+  border-radius:10px;
+  object-fit:cover;
+  border:2px solid #7f1d1d;
+}
+
+.profile h3 {
+  color:#7f1d1d;
+}
+
+/* GRID */
+.grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+  gap:15px;
+  margin-top:20px;
+}
+
+.card {
+  background:white;
+  padding:15px;
+  border-radius:12px;
+  box-shadow:0 10px 20px rgba(0,0,0,0.08);
+  border-top:3px solid #facc15;
+}
+
+.card h4 {
+  color:#7f1d1d;
+  margin-bottom:5px;
+}
+
+/* MOBILE */
+@media(max-width:768px){
+  .sidebar {
+    position:relative;
+    width:100%;
+    height:auto;
+  }
+
+  body {
+    flex-direction:column;
+  }
+
+  .main {
+    margin-left:0;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <h2>🎓 Student Portal</h2>
+
+  <div class="menu">
+    <a href="#" onclick="showSection('dashboard')">Dashboard</a>
+    <a href="#" onclick="showSection('profile')">My Profile</a>
+
+    <!-- ✅ FIXED: REPORT BUTTON -->
+    <a href="#" onclick="openReport()">Results</a>
+
+    <a href="#" onclick="showSection('fees')">Fees</a>
+    <a href="#" onclick="openTimetable()">Timetable</a>
+    <a href="#" onclick="logout()">Logout</a>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <div class="topbar">
+    <h3>Welcome, <span id="studentName">Student</span></h3>
+    <small id="adm"></small>
+  </div>
+
+  <div class="profile">
+    <img id="photo">
+    <div>
+      <h3 id="fullName"></h3>
+      <p id="grade"></p>
+    </div>
+  </div>
+
+  <div id="dashboard" class="section">
+
+    <div class="grid">
+      <div class="card">
+        <h4>Admission No</h4>
+        <p id="adm2"></p>
+      </div>
+
+      <div class="card">
+        <h4>Gender</h4>
+        <p id="gender"></p>
+      </div>
+
+      <div class="card">
+        <h4>Parent</h4>
+        <p id="parent"></p>
+      </div>
+
+      <div class="card">
+        <h4>Contact</h4>
+        <p id="phone"></p>
+      </div>
+    </div>
+
+  </div>
+
+  <div id="profile" style="display:none;margin-top:20px;">
+    <div class="card">
+      <h4>Full Profile</h4>
+      <p id="email"></p>
+      <p id="nemis"></p>
+      <p id="dob"></p>
+    </div>
+  </div>
+
+  <div id="fees" style="display:none;">
+    <div class="card">
+      <h4>Fees Status</h4>
+      <p>Coming soon...</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- TIMETABLE -->
+<div id="timetable" style="display:none;">
+  <div class="card">
+    <h4>Class Timetable</h4>
+    <div class="timetable-wrapper">
+      <table id="studentTable"></table>
+    </div>
+  </div>
+</div>
+
+<!-- FIREBASE -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<script>
+firebase.initializeApp({
+  databaseURL:"https://schooldb-1826c-default-rtdb.firebaseio.com/"
+});
+
+const db = firebase.database();
+
+const admNo = localStorage.getItem("admissionNo");
+
+if(!admNo){
+  window.location.href = "login.html";
+}
+
+/* ================= LOAD STUDENT ================= */
+db.ref("students/" + admNo).once("value")
+.then((snap)=>{
+
+  const s = snap.val();
+  window.studentData = s;
+
+  document.getElementById("studentName").innerText = s.firstName;
+  document.getElementById("adm").innerText = s.admissionNo;
+
+  document.getElementById("photo").src = s.photo;
+  document.getElementById("fullName").innerText = s.firstName + " " + s.surname;
+  document.getElementById("grade").innerText = s.grade;
+
+  document.getElementById("adm2").innerText = s.admissionNo;
+  document.getElementById("gender").innerText = s.gender;
+  document.getElementById("parent").innerText = s.parentName;
+  document.getElementById("phone").innerText = s.parentPhone;
+
+  document.getElementById("email").innerText = s.email;
+  document.getElementById("nemis").innerText = s.nemis;
+  document.getElementById("dob").innerText = s.dob;
+
+});
+
+/* ================= OPEN REPORT (KEY FIX) ================= */
+function openReport(){
+
+  const adm = localStorage.getItem("admissionNo");
+
+  window.location.href =
+    "report.html?adm=" + adm;
+}
+
+/* ================= NAV ================= */
+function showSection(id){
+
+  document.querySelectorAll('.section').forEach(s=>s.style.display="none");
+  document.getElementById("profile").style.display="none";
+  document.getElementById("fees").style.display="none";
+  document.getElementById("timetable").style.display="none";
+
+  if(id === "dashboard"){
+    document.querySelector('.section').style.display="block";
+  }
+
+  if(id === "profile"){
+    document.getElementById("profile").style.display="block";
+  }
+
+  if(id === "fees"){
+    document.getElementById("fees").style.display="block";
+  }
+}
+
+function logout(){
+  localStorage.clear();
+  window.location.href="login.html";
+}
+
+function openTimetable(){
+  window.location.href="studenttimetable.html";
+}
+</script>
+
+</body>
+</html>

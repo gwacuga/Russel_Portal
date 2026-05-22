@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Timetable</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+body{
+  margin:0;
+  font-family:Poppins,sans-serif;
+  background:#f8fafc;
+}
+
+header{
+  background:#7f1d1d;
+  color:#fff;
+  text-align:center;
+  padding:15px;
+}
+
+.controls{
+  background:#fff;
+  padding:15px;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:12px;
+}
+
+.control-group{
+  display:flex;
+  flex-direction:column;
+}
+
+.control-group label{
+  font-size:12px;
+  font-weight:600;
+  margin-bottom:4px;
+  color:#444;
+}
+
+select,input,button{
+  padding:10px;
+  border-radius:6px;
+  border:1px solid #ddd;
+  font-family:inherit;
+}
+
+button{
+  background:#7f1d1d;
+  color:#fff;
+  cursor:pointer;
+}
+
+.buttons{
+  grid-column:span 2;
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+}
+
+.buttons button{
+  flex:1;
+}
+
+#subjectBar{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  padding:10px;
+  background:#f3f4f6;
+}
+
+.subject-card{
+  background:#fff;
+  border:1px solid #ddd;
+  border-radius:8px;
+  padding:8px 12px;
+  min-width:150px;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.subject-card:hover{
+  transform:translateY(-2px);
+}
+
+.subject-card.active{
+  background:#dbeafe;
+  border-color:#2563eb;
+}
+
+.subject-card small{
+  color:#555;
+}
+
+.table-box{
+  overflow-x:auto;
+  padding:10px;
+}
+
+table{
+  border-collapse:collapse;
+  width:100%;
+  min-width:900px;
+  background:#fff;
+}
+
+th,td{
+  border:1px solid #ddd;
+  padding:8px;
+  text-align:center;
+}
+
+th{
+  background:#e2e8f0;
+}
+
+td.lesson{
+  background:#e0f2fe;
+  cursor:pointer;
+  min-width:120px;
+  height:65px;
+}
+
+td.lesson:hover{
+  background:#cfeeff;
+}
+
+.empty{
+  color:#888;
+}
+
+small{
+  font-size:11px;
+}
+
+@media(max-width:700px){
+  th,td{
+    font-size:12px;
+    padding:6px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h2>School Timetable</h2>
+</header>
+
+<div class="controls">
+
+  <div class="control-group">
+    <label>Grade</label>
+    <select id="gradeSelect">
+      <option value="">Select Grade</option>
+      <option>Grade 1</option>
+      <option>Grade 2</option>
+      <option>Grade 3</option>
+      <option>Grade 4</option>
+      <option>Grade 5</option>
+      <option>Grade 6</option>
+      <option>Grade 7</option>
+      <option>Grade 8</option>
+      <option>Grade 9</option>
+    </select>
+  </div>
+
+  <div class="control-group">
+    <label>Term</label>
+    <input id="term" placeholder="Term 1">
+  </div>
+
+  <div class="control-group">
+    <label>Year</label>
+    <input id="year" type="number" placeholder="2026">
+  </div>
+
+  <div class="control-group">
+    <label>Start Time</label>
+    <input id="startTime" type="time">
+  </div>
+
+  <div class="control-group">
+    <label>Lesson Duration</label>
+    <input id="duration" type="number" placeholder="40">
+  </div>
+
+  <div class="control-group">
+    <label>Lessons</label>
+    <input id="lessons" type="number" placeholder="6">
+  </div>
+
+  <div class="buttons">
+    <button onclick="generateTable()">Generate</button>
+    <button onclick="loadTimetable()">Load</button>
+    <button onclick="saveTimetable()">Save</button>
+    <button onclick="printTable()">Print</button>
+  </div>
+
+</div>
+
+<div id="subjectBar"></div>
+
+<div class="table-box">
+  <table id="table"></table>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<script>
+firebase.initializeApp({
+  databaseURL:"https://schooldb-1826c-default-rtdb.firebaseio.com/"
+});
+
+const db = firebase.database();
+
+const days = ["Monday","Tuesday","Wednesday","Thursday","Friday"];
+const table = document.getElementById("table");
+
+let teachers = {};
+let subjects = {};
+let gradeSubjects = [];
+let selectedSubject = null;
+let scheduleGlobal = [];
+let timetableData = {};
+
+/* ================= LOAD DATA ================= */
+async function loadData(){
+
+  const [tSnap, sSnap] = await Promise.all([
+    db.ref("teachers").once("value"),
+    db.ref("learningAreas").once("value")
+  ]);
+
+  teachers = tSnap.val() || {};
+  subjects = sSnap.val() || {};
+}
+
+/* ================= HELPERS ================= */
+function getTeacherName(id){
+
+  if(!id) return "";
+
+  return (
+    teachers[id]?.name ||
+    teachers[id]?.fullName ||
+    teachers[id]?.surname ||
+    teachers[id]?.firstName ||
+    id
+  );
+}
+
+function getSubjectName(id){
+
+  if(!id) return "";
+
+  // direct match first
+  if(subjects[id]){
+    return subjects[id].name || subjects[id].code || id;
+  }
+
+  // remove _grade1 / _grade2 / _grade3...
+  const baseId = id.split("_")[0];
+
+  if(subjects[baseId]){
+    return subjects[baseId].name || subjects[baseId].code || baseId;
+  }
+
+  return id;
+}
+
+/* ================= LOAD SUBJECTS FOR GRADE ================= */
+async function loadGradeSubjects(grade){
+
+  const snap = await db.ref("classSubjectTeachers").once("value");
+
+  gradeSubjects = [];
+
+  snap.forEach(child => {
+
+    const d = child.val();
+
+    if(d.grade === grade){
+
+      gradeSubjects.push({
+        subjectId: d.subjectId,
+        subjectName: getSubjectName(d.subjectId),
+        teacherId: d.teacherId,
+        teacherName: getTeacherName(d.teacherId)
+      });
+    }
+  });
+}
+
+/* ================= SUBJECT BAR ================= */
+function renderSubjectBar(){
+
+  const bar = document.getElementById("subjectBar");
+  bar.innerHTML = "";
+
+  if(!gradeSubjects.length){
+    bar.innerHTML = "<div>No subject assignments found for this grade.</div>";
+    return;
+  }
+
+  gradeSubjects.forEach(item => {
+
+    const div = document.createElement("div");
+    div.className = "subject-card";
+
+    div.innerHTML = `
+      <b>${item.subjectName}</b><br>
+      <small>${item.teacherName}</small>
+    `;
+
+    div.onclick = () => {
+
+      selectedSubject = item;
+
+      document.querySelectorAll(".subject-card")
+        .forEach(x => x.classList.remove("active"));
+
+      div.classList.add("active");
+    };
+
+    bar.appendChild(div);
+  });
+}
+
+/* ================= SCHEDULE ================= */
+function generateSchedule(start, dur, count){
+
+  let schedule = [];
+  let current = new Date("2020-01-01T" + start);
+
+  for(let i=1;i<=count;i++){
+
+    const end = new Date(current.getTime() + dur * 60000);
+
+    schedule.push({
+      label:
+        current.toTimeString().slice(0,5) +
+        "-" +
+        end.toTimeString().slice(0,5)
+    });
+
+    current = end;
+  }
+
+  return schedule;
+}
+
+/* ================= EDIT CELL ================= */
+function editCell(day, index){
+
+  if(!selectedSubject){
+    alert("Select a subject above first.");
+    return;
+  }
+
+  if(!timetableData[day]){
+    timetableData[day] = {};
+  }
+
+  timetableData[day][index] = {
+    subjectId: selectedSubject.subjectId,
+    subjectName: selectedSubject.subjectName,
+    teacherId: selectedSubject.teacherId,
+    teacherName: selectedSubject.teacherName
+  };
+
+  renderTable(scheduleGlobal, timetableData);
+}
+
+/* ================= NORMALIZE OLD DATA ================= */
+function normalizeTimetableData(data){
+
+  const clean = {};
+
+  for(const day in data){
+
+    clean[day] = {};
+
+    for(const index in data[day]){
+
+      const d = data[day][index];
+
+      const subjectId =
+        d.subjectId ||
+        d.subject ||
+        "";
+
+      const teacherId =
+        d.teacherId ||
+        d.teacher ||
+        "";
+
+      clean[day][index] = {
+        subjectId,
+        subjectName:
+          d.subjectName ||
+          getSubjectName(subjectId),
+
+        teacherId,
+        teacherName:
+          d.teacherName ||
+          getTeacherName(teacherId)
+      };
+    }
+  }
+
+  return clean;
+}
+
+/* ================= RENDER TABLE ================= */
+function renderTable(schedule, data = {}){
+
+  let html = "<tr><th>Day</th>";
+
+  schedule.forEach(s => {
+    html += `<th>${s.label}</th>`;
+  });
+
+  html += "</tr>";
+
+  days.forEach(day => {
+
+    const dayData = data[day] || {};
+
+    html += `<tr><td><b>${day}</b></td>`;
+
+    schedule.forEach((slot,index) => {
+
+      const cell = dayData[index] || {};
+
+      const display = cell.subjectId
+        ? `
+          <b>${cell.subjectName}</b><br>
+          <small>${cell.teacherName}</small>
+        `
+        : `<span class="empty">➕ Add</span>`;
+
+      html += `
+        <td class="lesson"
+            onclick="editCell('${day}',${index})">
+          ${display}
+        </td>
+      `;
+    });
+
+    html += "</tr>";
+  });
+
+  table.innerHTML = html;
+}
+
+/* ================= GENERATE ================= */
+async function generateTable(){
+
+  const grade = document.getElementById("gradeSelect").value;
+  const start = document.getElementById("startTime").value;
+  const dur = Number(document.getElementById("duration").value);
+  const count = Number(document.getElementById("lessons").value);
+
+  if(!grade || !start || !dur || !count){
+    alert("Fill all timetable settings.");
+    return;
+  }
+
+  await loadData();
+  await loadGradeSubjects(grade);
+
+  renderSubjectBar();
+
+  scheduleGlobal = generateSchedule(start,dur,count);
+  timetableData = {};
+  selectedSubject = null;
+
+  renderTable(scheduleGlobal, timetableData);
+}
+
+/* ================= SAVE ================= */
+async function saveTimetable(){
+
+  const grade = document.getElementById("gradeSelect").value;
+  const term = document.getElementById("term").value;
+  const year = document.getElementById("year").value;
+
+  if(!grade || !term || !year){
+    alert("Fill grade, term and year.");
+    return;
+  }
+
+  await db.ref(`timetableAssignments/${grade}/${year}/${term}`).set({
+    grade,
+    year,
+    term,
+    schedule: scheduleGlobal,
+    data: timetableData,
+    updatedAt: Date.now()
+  });
+
+  alert("Saved successfully.");
+}
+
+/* ================= LOAD ================= */
+async function loadTimetable(){
+
+  const grade = document.getElementById("gradeSelect").value;
+  const term = document.getElementById("term").value;
+  const year = document.getElementById("year").value;
+
+  if(!grade || !term || !year){
+    alert("Fill grade, term and year.");
+    return;
+  }
+
+  await loadData();
+  await loadGradeSubjects(grade);
+
+  renderSubjectBar();
+
+  const snap = await db.ref(`timetableAssignments/${grade}/${year}/${term}`).once("value");
+  const saved = snap.val();
+
+  if(!saved){
+    alert("No timetable found.");
+    return;
+  }
+
+  scheduleGlobal = saved.schedule || [];
+  timetableData = normalizeTimetableData(saved.data || {});
+
+  renderTable(scheduleGlobal, timetableData);
+}
+
+/* ================= PRINT ================= */
+function printTable(){
+  window.print();
+}
+</script>
+
+</body>
+</html>

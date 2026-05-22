@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Add Learning Areas - Admin</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+body {
+  margin:0;
+  font-family:'Poppins',sans-serif;
+  background:linear-gradient(135deg,#7f1d1d,#3f0d0d);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:100vh;
+}
+
+.card {
+  width:420px;
+  background:white;
+  padding:25px;
+  border-radius:14px;
+  box-shadow:0 20px 50px rgba(0,0,0,0.3);
+  border-top:5px solid #facc15;
+}
+
+h2 {
+  text-align:center;
+  color:#7f1d1d;
+}
+
+input, select {
+  width:100%;
+  padding:12px;
+  margin:10px 0;
+  border-radius:8px;
+  border:1px solid #ddd;
+  outline:none;
+  font-size:14px;
+}
+
+button {
+  width:100%;
+  padding:12px;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+  background:linear-gradient(135deg,#7f1d1d,#3f0d0d);
+  color:white;
+  font-weight:500;
+}
+
+button:hover {
+  background:#5a1414;
+}
+
+small {
+  display:block;
+  text-align:center;
+  margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+<h2>Add Learning Area</h2>
+
+<!-- INPUTS -->
+<input type="text" id="name" placeholder="Subject Name (e.g. Mathematics)">
+<input type="text" id="code" placeholder="Subject Code (e.g. MATH)">
+
+<select id="grade">
+  <option value="">Select Grade</option>
+  <option value="Ground">Ground</option>
+  <option value="PP1">PP1</option>
+  <option value="PP2">PP2</option>
+  <option value="Grade 1">Grade 1</option>
+  <option value="Grade 2">Grade 2</option>
+  <option value="Grade 3">Grade 3</option>
+  <option value="Grade 4">Grade 4</option>
+  <option value="Grade 5">Grade 5</option>
+  <option value="Grade 6">Grade 6</option>
+  <option value="Grade 7">Grade 7</option>
+  <option value="Grade 8">Grade 8</option>
+  <option value="Grade 9">Grade 9</option>
+  <option value="Grade 10">Grade 10</option>
+  <option value="Grade 11">Grade 11</option>
+  <option value="Grade 12">Grade 12</option>
+</select>
+
+<button onclick="saveSubject()">Save Learning Area</button>
+
+<small><a href="admin.html">← Back to Dashboard</a></small>
+
+</div>
+
+<!-- FIREBASE -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "schooldb-1826c.firebaseapp.com",
+  databaseURL: "https://schooldb-1826c-default-rtdb.firebaseio.com",
+  projectId: "schooldb-1826c"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+/* SAVE SUBJECT */
+function saveSubject(){
+
+  const name = document.getElementById("name").value.trim();
+  const code = document.getElementById("code").value.trim();
+  const grade = document.getElementById("grade").value;
+
+  if(!name || !code || !grade){
+    alert("Please fill all fields");
+    return;
+  }
+
+  const data = {
+    name: name,
+    code: code,
+    grade: grade
+  };
+
+  const id = code.toLowerCase();
+
+  db.ref("learningAreas/" + id).set(data)
+  .then(()=>{
+    alert("Learning Area added successfully 🔥");
+
+    document.getElementById("name").value = "";
+    document.getElementById("code").value = "";
+    document.getElementById("grade").value = "";
+  })
+  .catch(err=>{
+    alert(err.message);
+  });
+
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teachers Admin</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Poppins;}
+
+body{display:flex;background:#f8fafc;}
+
+/* SIDEBAR */
+.sidebar{
+  width:250px;
+  height:100vh;
+  background:#7f1d1d;
+  color:white;
+  padding:20px;
+  position:fixed;
+}
+
+.sidebar a{
+  display:block;
+  color:white;
+  padding:12px;
+  margin:5px 0;
+  text-decoration:none;
+  border-radius:5px;
+}
+
+.sidebar a:hover{background:#facc15;color:black;}
+
+/* MAIN */
+.main{
+  margin-left:250px;
+  width:calc(100% - 250px);
+  padding:20px;
+}
+
+/* TOPBAR */
+.topbar{
+  background:white;
+  padding:15px;
+  border-radius:10px;
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  box-shadow:0 5px 15px rgba(0,0,0,0.1);
+}
+
+.search{
+  flex:1;
+  padding:10px;
+  border-radius:8px;
+  border:1px solid #ddd;
+}
+
+button{
+  padding:10px;
+  border:none;
+  border-radius:6px;
+  background:#7f1d1d;
+  color:white;
+  cursor:pointer;
+}
+
+/* GRID */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:15px;
+  margin-top:20px;
+}
+
+.card{
+  background:white;
+  padding:15px;
+  border-radius:10px;
+  box-shadow:0 5px 15px rgba(0,0,0,0.1);
+  text-align:center;
+}
+
+.card h3{
+  color:#7f1d1d;
+  font-size:16px;
+}
+
+.card p{
+  font-size:13px;
+  color:#555;
+}
+
+/* SECTION */
+.section{
+  margin-top:25px;
+  background:white;
+  padding:15px;
+  border-radius:10px;
+  box-shadow:0 5px 15px rgba(0,0,0,0.1);
+}
+
+.list-item{
+  background:#fff7ed;
+  padding:10px;
+  margin-top:8px;
+  border-radius:6px;
+}
+
+/* MOBILE */
+@media(max-width:768px){
+  body{flex-direction:column;}
+  .sidebar{width:100%;height:auto;position:relative;}
+  .main{margin-left:0;width:100%;}
+}
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <h2>Admin Panel</h2>
+  <a href="admin.html">Dashboard</a>
+  <a href="studentsadmin.html">Students</a>
+  <a href="teachersadmin.html">Teachers</a>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <input id="searchInput" class="search" placeholder="Search teacher">
+    <button onclick="searchTeachers()">Search</button>
+    <button onclick="location.href='add_teacher.html'">+ Add Teacher</button>
+  </div>
+
+  <!-- TEACHERS LIST -->
+  <div id="results" class="grid"></div>
+
+  <!-- ASSIGN CLASS -->
+  <div class="section">
+    <h3>Assign Class Teacher</h3>
+
+    <select id="teacherSelect"></select>
+
+    <select id="classSelect">
+      <option value="">Select Class</option>
+      <option>Grade 1</option>
+      <option>Grade 2</option>
+      <option>Grade 3</option>
+      <option>Grade 4</option>
+      <option>Grade 5</option>
+      <option>Grade 6</option>
+      <option>Grade 7</option>
+      <option>Grade 8</option>
+      <option>Grade 9</option>
+    </select>
+
+    <button onclick="assignClass()">Assign Teacher</button>
+
+    <h4 style="margin-top:15px;">Assigned Classes</h4>
+    <div id="classList"></div>
+  </div>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<script>
+firebase.initializeApp({
+  databaseURL:"https://schooldb-1826c-default-rtdb.firebaseio.com/"
+});
+
+const db = firebase.database();
+
+let teachers = {};
+let timetable = {};
+
+/* LOAD TEACHERS */
+db.ref("teachers").on("value", snap=>{
+  teachers = snap.val() || {};
+
+  const select = document.getElementById("teacherSelect");
+  select.innerHTML = `<option value="">Select Teacher</option>`;
+
+  let list = [];
+
+  snap.forEach(t=>{
+    const d = t.val();
+
+    const fullName =
+      `${d.firstName||""} ${d.secondName||""} ${d.surname||""}`;
+
+    list.push({key:t.key,data:d});
+
+    select.innerHTML += `
+      <option value="${d.staffId}">
+        ${d.staffId} - ${fullName}
+      </option>
+    `;
+  });
+
+  render(list);
+});
+
+/* LOAD TIMETABLE */
+db.ref("timetables").on("value", snap=>{
+  timetable = snap.val() || {};
+});
+
+/* SEARCH */
+function searchTeachers(){
+  const value = searchInput.value.toLowerCase();
+
+  const list = Object.keys(teachers).map(k=>({
+    key:k,
+    data:teachers[k]
+  }));
+
+  const filtered = list.filter(t=>{
+    const d = t.data;
+    return (d.firstName||"").toLowerCase().includes(value) ||
+           (d.surname||"").toLowerCase().includes(value);
+  });
+
+  render(filtered);
+}
+
+/* RENDER */
+function render(list){
+  results.innerHTML="";
+
+  list.forEach(t=>{
+    const d = t.data;
+
+    const name =
+      `${d.firstName||""} ${d.secondName||""} ${d.surname||""}`;
+
+    results.innerHTML+=`
+      <div class="card">
+        <h3>${d.staffId} - ${name}</h3>
+        <p>${d.email||""}</p>
+      </div>
+    `;
+  });
+}
+
+/* GET SUBJECTS FROM TIMETABLE */
+async function getTeacherSubjects(teacherId, grade){
+
+  const snap = await db.ref("classSubjectTeachers").once("value");
+
+  let subjects = [];
+
+  snap.forEach(child => {
+
+    const d = child.val();
+
+    if(
+      d.teacherId === teacherId &&
+      d.grade === grade
+    ){
+      subjects.push(d.subjectId);
+    }
+
+  });
+
+  return subjects;
+}
+
+/* ASSIGN CLASS */
+async function assignClass(){
+
+  const teacherId = teacherSelect.value;
+  const grade = classSelect.value;
+
+  if(!teacherId || !grade){
+    alert("Select teacher and class");
+    return;
+  }
+
+  // 1. CHECK IF TEACHER ALREADY ASSIGNED
+  const snap = await db.ref("classTeachers").once("value");
+
+  let alreadyAssigned = false;
+  let assignedClass = "";
+
+  snap.forEach(child=>{
+    const data = child.val();
+
+    if(data.teacherId === teacherId){
+      alreadyAssigned = true;
+      assignedClass = child.key;
+    }
+  });
+
+  if(alreadyAssigned){
+    alert(`❌ This teacher is already assigned to ${assignedClass}`);
+    return;
+  }
+
+  // 2. CHECK IF TEACHER TEACHES SUBJECT IN THIS CLASS
+  const subjects = await getTeacherSubjects(teacherId, grade);
+
+  if(subjects.length === 0){
+    alert("❌ Teacher does NOT teach any subject in this class timetable");
+    return;
+  }
+
+  // 3. SAVE
+  await db.ref("classTeachers/"+grade).set({
+    teacherId,
+    subjects
+  });
+
+  alert("✅ Teacher assigned successfully");
+}
+
+/* DISPLAY ASSIGNED */
+db.ref("classTeachers").on("value", snap=>{
+  classList.innerHTML="";
+
+  snap.forEach(c=>{
+    const grade = c.key;
+    const tId = c.val().teacherId;
+
+    const t = teachers[tId] || {};
+
+    const name =
+      `${t.staffId||tId} - ${t.firstName||""} ${t.surname||""}`;
+
+    classList.innerHTML += `
+      <div class="list-item">
+        <b>${grade}</b><br>
+        ${name}
+      </div>
+    `;
+  });
+});
+</script>
+
+</body>
+</html>

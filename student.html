@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Dashboard - Russel Academy</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Poppins',sans-serif;
+}
+
+body{
+  background:#fff7ed;
+  display:flex;
+}
+
+/* SIDEBAR */
+.sidebar{
+  width:250px;
+  background:#7f1d1d;
+  color:white;
+  height:100vh;
+  position:fixed;
+  left:0;
+  top:0;
+  padding:20px;
+  overflow-y:auto;
+}
+
+.sidebar h2{
+  font-size:18px;
+  margin-bottom:20px;
+  color:#facc15;
+}
+
+.menu a{
+  display:block;
+  color:white;
+  text-decoration:none;
+  padding:12px;
+  border-radius:8px;
+  margin:5px 0;
+  transition:0.3s;
+}
+
+.menu a:hover{
+  background:#5a1414;
+}
+
+/* MAIN */
+.main{
+  margin-left:250px;
+  width:100%;
+  padding:20px;
+}
+
+/* TOPBAR */
+.topbar{
+  background:white;
+  padding:15px;
+  border-radius:12px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  box-shadow:0 5px 15px rgba(0,0,0,0.1);
+  border-left:5px solid #facc15;
+}
+
+/* PROFILE */
+.profile{
+  margin-top:20px;
+  background:white;
+  padding:20px;
+  border-radius:12px;
+  display:flex;
+  align-items:center;
+  gap:20px;
+  box-shadow:0 10px 25px rgba(0,0,0,0.1);
+}
+
+.profile img{
+  width:90px;
+  height:90px;
+  border-radius:10px;
+  object-fit:cover;
+  border:2px solid #7f1d1d;
+}
+
+.profile h3{
+  color:#7f1d1d;
+}
+
+/* GRID */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+  gap:15px;
+  margin-top:20px;
+}
+
+/* CARD */
+.card{
+  background:white;
+  padding:15px;
+  border-radius:12px;
+  box-shadow:0 10px 20px rgba(0,0,0,0.08);
+  border-top:3px solid #facc15;
+}
+
+.card h4{
+  color:#7f1d1d;
+  margin-bottom:10px;
+}
+
+/* TIMETABLE */
+.timetable-wrapper{
+  width:100%;
+  overflow-x:auto;
+  -webkit-overflow-scrolling:touch;
+}
+
+.timetable-table{
+  width:100%;
+  min-width:700px;
+  border-collapse:collapse;
+  background:white;
+}
+
+.timetable-table th,
+.timetable-table td{
+  border:1px solid #ddd;
+  padding:8px;
+  text-align:center;
+  white-space:nowrap;
+  font-size:13px;
+}
+
+.timetable-table th{
+  background:#f1f5f9;
+}
+
+/* TOGGLE BUTTON */
+.menu-toggle{
+  display:none;
+  position:fixed;
+  top:15px;
+  left:15px;
+  z-index:3000;
+  background:#7f1d1d;
+  color:white;
+  border:none;
+  padding:10px 14px;
+  border-radius:8px;
+  font-size:22px;
+  cursor:pointer;
+  box-shadow:0 5px 10px rgba(0,0,0,0.2);
+}
+
+/* OVERLAY */
+.overlay{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.5);
+  z-index:1400;
+}
+
+.overlay.active{
+  display:block;
+}
+
+/* MOBILE */
+@media(max-width:768px){
+
+  body{
+    flex-direction:column;
+    overflow-x:hidden;
+  }
+
+  .menu-toggle{
+    display:block;
+  }
+
+  .sidebar{
+    position:fixed;
+    top:0;
+    left:-260px;
+    width:250px;
+    height:100vh;
+    z-index:2000;
+    transition:0.3s ease;
+    overflow-y:auto;
+  }
+
+  .sidebar.active{
+    left:0;
+  }
+
+  .main{
+    margin-left:0;
+    width:100%;
+    padding:70px 10px 15px;
+  }
+
+  .topbar{
+    flex-direction:column;
+    align-items:flex-start;
+    gap:5px;
+  }
+
+  .profile{
+    flex-direction:column;
+    text-align:center;
+  }
+
+  .profile img{
+    width:70px;
+    height:70px;
+  }
+
+  .grid{
+    grid-template-columns:1fr;
+  }
+
+  .timetable-table th,
+  .timetable-table td{
+    font-size:11px;
+    padding:6px;
+  }
+}
+
+/* MOBILE */
+@media(max-width:768px){
+
+  body{
+    flex-direction:column;
+  }
+
+  .menu-toggle{
+    display:block;
+  }
+
+  .sidebar{
+    left:-260px;
+    transition:0.3s;
+    z-index:1500;
+    box-shadow:5px 0 20px rgba(0,0,0,0.3);
+  }
+
+  .sidebar.active{
+    left:0;
+  }
+
+  .main{
+    margin-left:0;
+    width:100%;
+    padding:70px 10px 10px;
+  }
+
+  .topbar{
+    flex-direction:column;
+    align-items:flex-start;
+    gap:5px;
+  }
+
+  .profile{
+    flex-direction:column;
+    text-align:center;
+  }
+
+  .profile img{
+    width:70px;
+    height:70px;
+  }
+
+  .grid{
+    grid-template-columns:1fr;
+  }
+
+  .timetable-table th,
+  .timetable-table td{
+    font-size:11px;
+    padding:6px;
+  }
+}
+
+@media(max-width:480px){
+
+  .timetable-table th,
+  .timetable-table td{
+    font-size:10px;
+    padding:4px;
+  }
+
+  .card h4{
+    font-size:14px;
+  }
+}
+
+/* ANNOUNCEMENTS */
+
+.announcement-item{
+  background:#fff7ed;
+  border-left:4px solid #7f1d1d;
+  padding:15px;
+  border-radius:10px;
+  margin-top:12px;
+}
+
+.announcement-item h5{
+  color:#7f1d1d;
+  margin-bottom:8px;
+  font-size:15px;
+}
+
+.announcement-item p{
+  color:#374151;
+  line-height:1.5;
+  font-size:14px;
+}
+
+.announcement-date{
+  margin-top:10px;
+  font-size:12px;
+  color:gray;
+}
+
+.announcement-badge{
+  display:inline-block;
+  margin-top:10px;
+  background:#7f1d1d;
+  color:white;
+  padding:4px 10px;
+  border-radius:20px;
+  font-size:11px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- MOBILE MENU BUTTON -->
+<button class="menu-toggle" onclick="toggleSidebar()">
+☰
+</button>
+
+<!-- OVERLAY -->
+<div class="overlay" id="overlay" onclick="closeSidebarMobile()"></div>
+
+<!-- SIDEBAR -->
+<div class="sidebar" id="sidebar">
+
+  <h2>🎓 Student Portal</h2>
+
+  <div class="menu">
+
+    <a href="#" onclick="showSection('dashboard');closeSidebarMobile()">
+      Dashboard
+    </a>
+
+    <a href="#" onclick="showSection('profile');closeSidebarMobile()">
+      My Profile
+    </a>
+
+    <a href="#" onclick="showSection('results');closeSidebarMobile()">
+      Results
+    </a>
+
+    <a href="#" onclick="showSection('fees');closeSidebarMobile()">
+      Fees
+    </a>
+
+    <a href="#" onclick="showSection('timetable');closeSidebarMobile()">
+      Timetable
+    <a href="#" onclick="toggleMessages();closeSidebarMobile()" style="position:relative;">
+  Messages
+  <span id="msgBadge" style="
+    display:none;
+    position:absolute;
+    top:6px;
+    right:10px;
+    width:10px;
+    height:10px;
+    background:yellow;
+    border-radius:50%;
+  "></span>
+</a>
+    <a href="#" onclick="logout()">
+      Logout
+    </a>
+
+  </div>
+</div>
+
+
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <h3>
+      Welcome,
+      <span id="studentName">Student</span>
+    </h3>
+
+    <small id="adm"></small>
+  </div>
+
+  <!-- PROFILE -->
+  <div class="profile">
+
+    <img id="photo" src="https://via.placeholder.com/90">
+
+    <div>
+      <h3 id="fullName">Loading...</h3>
+      <p id="grade"></p>
+    </div>
+
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="dashboard" class="section">
+
+    <div class="grid">
+
+      <div class="card">
+        <h4>Admission No</h4>
+        <p id="adm2"></p>
+      </div>
+
+      <div class="card">
+        <h4>Gender</h4>
+        <p id="gender"></p>
+      </div>
+
+      <div class="card">
+        <h4>Parent</h4>
+        <p id="parent"></p>
+      </div>
+
+      <div class="card">
+        <h4>Contact</h4>
+        <p id="phone"></p>
+      </div>
+
+    </div>
+    
+    
+    <!-- ANNOUNCEMENTS -->
+
+<div class="card" style="margin-top:20px;">
+
+  <h4>📢 Latest Announcements</h4>
+
+  <div id="announcementContainer"
+       style="margin-top:15px;">
+
+    <p>Loading announcements...</p>
+
+  </div>
+
+</div>
+  </div>
+
+  <!-- PROFILE SECTION -->
+  <div id="profile" style="display:none;margin-top:20px;">
+
+    <div class="card">
+
+      <h4>Full Profile</h4>
+
+      <p id="email"></p>
+      <p id="nemis"></p>
+      <p id="dob"></p>
+
+    </div>
+
+  </div>
+
+  <!-- RESULTS -->
+  <div id="results" style="display:none;margin-top:20px;">
+
+    <div id="reportContainer"></div>
+
+  </div>
+
+  <!-- FEES -->
+  <div id="fees" style="display:none;margin-top:20px;">
+
+    <div class="card">
+
+      <h4>My Fees Records</h4>
+
+      <div id="feesContainer">
+        <p>Loading fees...</p>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- TIMETABLE -->
+  <div id="timetable" style="display:none;margin-top:20px;">
+
+    <div class="card">
+
+      <h4>Class Timetable</h4>
+
+      <div class="timetable-wrapper">
+
+        <table id="studentTable" class="timetable-table"></table>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- MESSAGES -->
+<div id="messages" style="display:none;margin-top:20px;">
+
+  <div class="card">
+    <h4>💬 Messages</h4>
+
+    <div style="display:flex;gap:15px;flex-wrap:wrap;">
+
+      <!-- CHAT LIST -->
+      <div style="flex:1;min-width:200px;">
+        <h5>Chats</h5>
+        <div id="chatList"></div>
+      </div>
+
+      <!-- CHAT BOX -->
+      <div style="flex:2;min-width:250px;">
+        <h5>Conversation</h5>
+
+        <div id="chatBox"
+             style="height:300px;overflow-y:auto;background:#fff;border:1px solid #ddd;padding:10px;border-radius:8px;"></div>
+
+        <div style="display:flex;gap:10px;margin-top:10px;">
+          <input id="msgInput" style="flex:1;padding:10px;" placeholder="Type message...">
+          <button onclick="sendMessage()">Send</button>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+</div>
+
+<!-- FIREBASE -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+  apiKey:"YOUR_API_KEY",
+  authDomain:"schooldb-1826c.firebaseapp.com",
+  databaseURL:"https://schooldb-1826c-default-rtdb.firebaseio.com",
+  projectId:"schooldb-1826c"
+};
+
+firebase.initializeApp(firebaseConfig);
+
+const db = firebase.database();
+
+/* SESSION */
+const admNo = localStorage.getItem("admissionNo");
+
+if(!admNo){
+  window.location.href = "login.html";
+}
+
+/* LOAD STUDENT */
+db.ref("students/" + admNo).once("value")
+.then((snap)=>{
+
+  const s = snap.val();
+
+  if(!s) return;
+
+  window.studentData = s;
+
+  document.getElementById("studentName").innerText = s.firstName || "";
+  document.getElementById("adm").innerText = s.admissionNo || "";
+
+  document.getElementById("photo").src =
+    s.photo || "https://via.placeholder.com/90";
+
+  document.getElementById("fullName").innerText =
+    (s.firstName || "") + " " + (s.surname || "");
+
+  document.getElementById("grade").innerText = s.grade || "";
+
+  document.getElementById("adm2").innerText = s.admissionNo || "";
+  document.getElementById("gender").innerText = s.gender || "";
+  document.getElementById("parent").innerText = s.parentName || "";
+  document.getElementById("phone").innerText = s.parentPhone || "";
+
+  document.getElementById("email").innerText = s.email || "";
+  document.getElementById("nemis").innerText = s.nemis || "";
+  document.getElementById("dob").innerText = s.dob || "";
+  loadAnnouncements();
+  loadClassTeacher();
+});
+
+
+let chatRoomId = null;
+let teacherId = null;
+
+
+/* SHOW SECTION */
+function showSection(id){
+
+  const sections = [
+    "dashboard",
+    "profile",
+    "results",
+    "fees",
+    "timetable"
+  ];
+
+  sections.forEach(sec=>{
+    document.getElementById(sec).style.display = "none";
+  });
+
+  document.getElementById(id).style.display = "block";
+
+  if(id === "fees"){
+    loadMyFees();
+  }
+
+  if(id === "timetable"){
+    loadStudentTimetable();
+  }
+
+  if(id === "results"){
+    loadMyResults();
+  }
+}
+
+/* TOGGLE SIDEBAR */
+function toggleSidebar(){
+
+  document.getElementById("sidebar")
+    .classList.toggle("active");
+
+  document.getElementById("overlay")
+    .classList.toggle("active");
+}
+
+/* CLOSE SIDEBAR */
+function closeSidebarMobile(){
+
+  document.getElementById("sidebar")
+    .classList.remove("active");
+
+  document.getElementById("overlay")
+    .classList.remove("active");
+}
+
+/* LOGOUT */
+function logout(){
+
+  localStorage.clear();
+
+  window.location.href = "login.html";
+}
+
+/* LOAD TIMETABLE */
+async function loadStudentTimetable(){
+
+  const grade = window.studentData?.grade;
+  const year = "2026";
+  const term = "1";
+
+  if(!grade){
+    console.log("Missing grade");
+    return;
+  }
+
+  try {
+
+    const snap = await db
+      .ref(`timetableAssignments/${grade}/${year}/${term}`)
+      .once("value");
+
+    const saved = snap.val();
+
+    console.log("TIMETABLE:", saved);
+
+    if(!saved || !saved.schedule){
+      document.getElementById("studentTable").innerHTML =
+        "<tr><td>No timetable available</td></tr>";
+      return;
+    }
+
+    renderStudentTimetable(saved.schedule, saved.data || {});
+
+  } catch (err) {
+    console.error(err);
+  }
+}
+
+/* RENDER TIMETABLE */
+function renderStudentTimetable(schedule, data){
+
+  const table = document.getElementById("studentTable");
+
+  const days = ["Monday","Tuesday","Wednesday","Thursday","Friday"];
+
+  let html = "<tr><th>Day</th>";
+
+  schedule.forEach(s => {
+    html += `<th>${s.label}</th>`;
+  });
+
+  html += "</tr>";
+
+  days.forEach(day => {
+
+    html += `<tr><td><b>${day}</b></td>`;
+
+    const dayData = data?.[day] || {};
+
+    schedule.forEach((slot, index) => {
+
+      const cell = dayData[index];
+
+      // EMPTY SLOT
+      if(!cell){
+        html += `<td class="empty">-</td>`;
+        return;
+      }
+
+      const subject = cell.subjectName || "-";
+      const teacher = cell.teacherName || "";
+
+      const name = subject.toLowerCase();
+
+      // BREAK / LUNCH HANDLING (FIXED)
+      if(
+        name.includes("break") ||
+        name.includes("lunch")
+      ){
+        html += `
+          <td style="
+            background:#fef3c7;
+            font-weight:bold;
+            color:#92400e;
+          ">
+            ${subject}
+          </td>
+        `;
+        return;
+      }
+
+      // NORMAL LESSON
+      html += `
+        <td>
+          <b>${subject}</b><br>
+          <small style="color:#666">${teacher}</small>
+        </td>
+      `;
+    });
+
+    html += "</tr>";
+  });
+
+  table.innerHTML = html;
+}
+
+/* LOAD FEES */
+async function loadMyFees(){
+
+  const container =
+    document.getElementById("feesContainer");
+
+  const adm = admNo;
+
+  const year = "2026";
+  const term = "Term 1";
+
+  try{
+
+    const snap = await db
+      .ref(`studentFees/${adm}/${year}/${term}`)
+      .once("value");
+
+    const data = snap.val();
+
+    if(!data){
+
+      container.innerHTML =
+        "<p>No fee record found</p>";
+
+      return;
+    }
+
+    container.innerHTML = `
+      <div>
+
+        <h4>${year} - ${term}</h4>
+
+        <p><b>Grade:</b> ${data.grade || "-"}</p>
+        <p><b>Tuition:</b> ${data.tuition || 0}</p>
+        <p><b>Lunch:</b> ${data.lunch || 0}</p>
+        <p><b>Transport:</b> ${data.transport || 0}</p>
+        <p><b>Other:</b> ${data.other || 0}</p>
+
+        <hr style="margin:10px 0;">
+
+        <p><b>Total:</b> ${data.total || 0}</p>
+        <p><b>Paid:</b> ${data.paid || 0}</p>
+        <p><b>Balance:</b> ${data.balance || 0}</p>
+
+      </div>
+    `;
+
+  }catch(error){
+
+    console.error(error);
+
+    container.innerHTML =
+      "<p style='color:red;'>Error loading fees</p>";
+  }
+}
+
+
+/* LOAD RESULTS */
+async function loadMyResults(){
+
+  const container = document.getElementById("reportContainer");
+
+  container.innerHTML = `<div class="card">Loading results...</div>`;
+
+  try{
+
+    const snap = await db
+      .ref(`studentResults/${admNo}`)
+      .once("value");
+
+    const allData = snap.val();
+
+    if(!allData){
+      container.innerHTML = `<div class="card">No results found</div>`;
+      return;
+    }
+
+    let html = `<div class="card"><h4>My Academic Results</h4>`;
+
+    Object.keys(allData).forEach(year => {
+
+      const yearData = allData[year];
+
+      Object.keys(yearData).forEach(term => {
+
+        const termData = yearData[term];
+
+        Object.keys(termData).forEach(exam => {
+
+          const examData = termData[exam];
+
+          html += `
+            <div style="margin-top:15px;padding:10px;border:1px solid #ddd;border-radius:10px">
+
+              <h4>${year} - ${term.toUpperCase()} - ${exam.toUpperCase()}</h4>
+
+              <table class="timetable-table">
+                <tr>
+                  <th>Subject</th>
+                  <th>Score</th>
+                  <th>Out Of</th>
+                  <th>Grade</th>
+                </tr>
+          `;
+
+          Object.keys(examData).forEach(sub => {
+
+            const row = examData[sub];
+
+            html += `
+              <tr>
+                <td>${sub}</td>
+                <td>${row.score}</td>
+                <td>${row.outOf}</td>
+                <td>${row.grade}</td>
+              </tr>
+            `;
+          });
+
+          html += `</table></div>`;
+        });
+      });
+    });
+
+    html += `</div>`;
+
+    container.innerHTML = html;
+
+  }catch(err){
+    console.error(err);
+    container.innerHTML = `<div class="card">Error loading results</div>`;
+  }
+}
+
+/* LOAD ANNOUNCEMENTS */
+
+function loadAnnouncements(){
+
+  const container =
+  document.getElementById("announcementContainer");
+
+  db.ref("announcements")
+  .on("value", snap => {
+
+    container.innerHTML = "";
+
+    if(!snap.exists()){
+
+      container.innerHTML =
+      "<p>No announcements available</p>";
+
+      return;
+    }
+
+    const announcements = [];
+
+    snap.forEach(child => {
+
+      announcements.push({
+        id:child.key,
+        ...child.val()
+      });
+
+    });
+
+    /* NEWEST FIRST */
+
+    announcements.reverse();
+
+    let count = 0;
+
+    announcements.forEach(a => {
+
+      /* ONLY STUDENT RELATED */
+
+      if(
+        a.status === "active" &&
+
+        (
+          a.audience === "general" ||
+          a.audience === "students" ||
+          a.audience === "students_teachers"
+        )
+      ){
+
+        count++;
+
+        container.innerHTML += `
+
+          <div class="announcement-item">
+
+            <h5>
+              ${a.title || "Announcement"}
+            </h5>
+
+            <p>
+              ${a.message || ""}
+            </p>
+
+            <div class="announcement-badge">
+
+              ${formatAudience(a.audience)}
+
+            </div>
+
+            <div class="announcement-date">
+
+              ${a.createdAt || ""}
+
+            </div>
+
+          </div>
+
+        `;
+      }
+
+    });
+
+    if(count === 0){
+
+      container.innerHTML =
+      "<p>No announcements available</p>";
+
+    }
+
+  });
+
+}
+
+/* FORMAT AUDIENCE */
+
+function formatAudience(audience){
+
+  switch(audience){
+
+    case "general":
+      return "🌍 General";
+
+    case "students":
+      return "🎓 Students";
+
+    case "students_teachers":
+      return "🎓👨‍🏫 Students & Teachers";
+
+    default:
+      return audience;
+  }
+
+}
+
+
+let selectedTeacher = null;
+
+function showSection(id){
+
+  const sections = [
+    "dashboard",
+    "profile",
+    "results",
+    "fees",
+    "timetable",
+    "messages"
+  ];
+
+  sections.forEach(sec=>{
+    const el = document.getElementById(sec);
+    if(el) el.style.display = "none";
+  });
+
+  document.getElementById(id).style.display = "block";
+
+  if(id === "fees") loadMyFees();
+  if(id === "timetable") loadStudentTimetable();
+  if(id === "results") loadMyResults();
+
+  if(id === "messages") loadChatList();
+}
+
+function loadChatList(){
+
+  const box = document.getElementById("chatList");
+  box.innerHTML = "Loading...";
+
+  // simple approach: all teachers
+  db.ref("teachers").once("value").then(snap=>{
+
+    box.innerHTML = "";
+
+    snap.forEach(child=>{
+
+      const t = child.val();
+
+      const div = document.createElement("div");
+      div.innerHTML = `
+        <div style="padding:10px;border-bottom:1px solid #eee;cursor:pointer">
+          👨‍🏫 ${t.firstName} ${t.surname}
+        </div>
+      `;
+
+      div.onclick = () => openChat(child.key, t);
+
+      box.appendChild(div);
+    });
+
+  });
+}
+
+function openChat(teacherKey, teacherData){
+
+  selectedTeacher = teacherKey;
+
+  chatRoomId = admNo + "_" + teacherKey;
+
+  listenMessages();
+
+}
+
+function listenMessages(){
+
+  const box = document.getElementById("chatBox");
+  box.innerHTML = "";
+
+  db.ref("chats/private/" + chatRoomId + "/messages")
+    .on("value", snap => {
+
+    box.innerHTML = "";
+
+    snap.forEach(msgSnap => {
+
+      const m = msgSnap.val();
+
+      // ✅ FIX: use senderId (NOT sender)
+      const isMe = m.senderId === admNo;
+
+      let senderLabel;
+
+      if (isMe) {
+        senderLabel = "You";
+      } else {
+        senderLabel = m.role === "teacher" ? "Teacher" : "Student";
+      }
+
+      const div = document.createElement("div");
+
+      div.style.margin = "8px 0";
+      div.style.textAlign = isMe ? "right" : "left";
+
+      div.innerHTML = `
+        <div style="font-size:12px;color:gray;margin-bottom:3px;">
+          ${senderLabel}
+        </div>
+
+        <div style="
+          display:inline-block;
+          padding:8px;
+          border-radius:8px;
+          background:${isMe ? '#7f1d1d' : '#eee'};
+          color:${isMe ? 'white' : 'black'};
+          max-width:70%;
+        ">
+          ${m.text}
+        </div>
+      `;
+
+      box.appendChild(div);
+
+    });
+
+    box.scrollTop = box.scrollHeight;
+
+  });
+}
+
+function sendMessage(){
+
+  const input = document.getElementById("msgInput");
+  const text = input.value.trim();
+
+  if(!text || !chatRoomId) return;
+
+  const ref = db.ref("chats/private/" + chatRoomId + "/messages");
+
+  ref.push({
+    senderId: admNo,
+    receiverId: selectedTeacher,
+    role: "student",
+    text: text,
+    timestamp: Date.now()
+  });
+
+  input.value = "";
+
+  // ✅ KEEP ONLY LAST 50 MESSAGES
+  ref.once("value", snap => {
+
+    const messages = [];
+
+    snap.forEach(child => {
+      messages.push({ key: child.key, ...child.val() });
+    });
+
+    if (messages.length > 50) {
+
+      const excess = messages.length - 50;
+
+      for (let i = 0; i < excess; i++) {
+        ref.child(messages[i].key).remove();
+      }
+    }
+  });
+}
+
+function toggleMessages(){
+
+  const box = document.getElementById("messages");
+
+  if(!box) return;
+
+  const isHidden = box.style.display === "none" || box.style.display === "";
+
+  if(isHidden){
+    box.style.display = "block";
+    loadChatList(); // optional (only for student side)
+  } else {
+    box.style.display = "none";
+  }
+}
+
+
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Exam Analysis</title>
+
+<style>
+body{
+  font-family:Arial;
+  padding:20px;
+  background:#f1f5f9;
+}
+
+.card{
+  background:white;
+  padding:15px;
+  border-radius:10px;
+  margin-bottom:15px;
+}
+
+h2,h3{ margin-bottom:10px; }
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  margin-top:10px;
+  font-size:13px;
+}
+
+th,td{
+  border:1px solid #ddd;
+  padding:6px;
+  text-align:center;
+}
+
+th{
+  background:#7f1d1d;
+  color:white;
+}
+
+.left{
+  text-align:left;
+  font-weight:600;
+}
+
+button{
+  padding:10px;
+  margin:5px;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+  font-weight:600;
+}
+
+.print-btn{ background:#1d4ed8; color:white; }
+
+.chart-grid{
+  display:grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap:15px;
+}
+
+.chart-box{
+  background:white;
+  padding:10px;
+  border-radius:10px;
+  box-shadow:0 2px 8px rgba(0,0,0,0.08);
+  height:260px;
+}
+
+canvas{
+  width:100% !important;
+  height:100% !important;
+}
+
+@media print {
+
+  @page {
+    size: A4 landscape;
+    margin: 8mm;
+  }
+
+  body {
+    background: white;
+  }
+
+  body * {
+  visibility: hidden;
+}
+
+  #printArea {
+    visibility: visible;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+  }
+
+  #printArea * {
+    visibility: visible;
+  }
+
+  table {
+    font-size: 10px;
+    border-collapse: collapse;
+    width: 100%;
+  }
+
+  th, td {
+    border: 1px solid black;
+    padding: 4px;
+  }
+
+  button {
+    display: none !important;
+  }
+}
+
+@media print {
+
+  /* 🔥 PREVENT SPLITTING */
+  .card {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .chart-box {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  /* 🔥 KEEP TITLE WITH CONTENT */
+  h2, h3 {
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+
+}
+@media print {
+
+  #section-charts {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+  
+  <h2 id="schoolName">RUSSEL ACADEMY</h2>
+  <p id="examInfo"></p>
+  <p id="generatedTime"></p>
+  <button class="print-btn" onclick="window.print()">Print</button>
+</div>
+
+<div class="card" id="section-overall">
+  <h3>Overall Performance</h3>
+  <div id="overall"></div>
+</div>
+
+<div class="card" id="section-subjects">
+  <h3>Subject Analysis</h3>
+  <div id="subjects"></div>
+</div>
+
+<div class="card" id="section-charts">
+  <h3>Graphical Analysis</h3>
+
+  <div class="chart-grid">
+    <div class="chart-box"><canvas id="subjectChart"></canvas></div>
+    <div class="chart-box"><canvas id="gradeChart"></canvas></div>
+    <div class="chart-box"><canvas id="genderChart"></canvas></div>
+    <div class="chart-box"><canvas id="genderSubjectChart"></canvas></div>
+  </div>
+</div>
+
+<div class="card" id="section-merit">
+  <h3>Class Merit List</h3>
+  <table>
+    <thead id="meritHead"></thead>
+    <tbody id="merit"></tbody>
+  </table>
+</div>
+
+<div id="printArea" style="display:none;"></div>
+
+<button onclick="printSection('section-overall','Overall Performance')">
+  Print Overall
+</button>
+<button onclick="openReport('${stu.id}')">Report</button>
+<button onclick="openAllReports()">Print All Reports</button>
+
+<button onclick="printSection('section-subjects','Subject Analysis')">
+  Print Subjects
+</button>
+
+<button onclick="printSection('section-charts','Graphical Analysis')">
+  Print Charts
+</button>
+
+<button onclick="printSection('section-merit','Merit List')">
+  Print Merit List
+</button>
+
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+firebase.initializeApp({
+  databaseURL:"https://schooldb-1826c-default-rtdb.firebaseio.com/"
+});
+
+const db = firebase.database();
+
+/* ================= STATE ================= */
+const App = {
+  students:{},
+  results:{},
+  subjects:[],
+  list:[],
+  grading:{},
+  charts:{},
+  filters: JSON.parse(localStorage.getItem("analysisFilters") || "{}")
+};
+
+/* ================= UTIL ================= */
+function shortName(n){
+  const m={
+    mathematics:"Math",
+    english:"Eng",
+    kiswahili:"Kisw",
+    science:"Sci",
+    "social studies":"SST",
+    cre:"CRE",
+    ire:"IRE"
+  };
+  return m[n?.toLowerCase()] || (n||"").slice(0,4);
+}
+
+function getGrade(v,r){
+  if(!r) return "-";
+  const m=Math.round(v);
+
+  const ok=x=>{
+    if(!x) return false;
+    const[a,b]=x.split("-").map(Number);
+    return m>=a&&m<=b;
+  };
+
+  if(ok(r.EE)) return "EE";
+  if(ok(r.ME)) return "ME";
+  if(ok(r.AE)) return "AE";
+  if(ok(r.BE)) return "BE";
+  return "-";
+}
+
+/* ================= LOAD ================= */
+async function loadData(){
+
+  const f = App.filters;
+
+  const [stuSnap, subSnap, resSnap, gradeSnap] = await Promise.all([
+    db.ref("students").once("value"),
+    db.ref("learningAreas").once("value"),
+    db.ref(`exams/${f.year}/${f.term}/${f.exam}/results`).once("value"),
+    db.ref(`gradingSystem/${f.grade}`).once("value")
+  ]);
+
+  App.students = stuSnap.val() || {};
+  App.results = resSnap.val() || {};
+  App.grading = gradeSnap.val() || {};
+
+  App.subjects = [];
+
+  subSnap.forEach(s=>{
+    const d=s.val();
+    if((d.grade||"").toLowerCase()===(f.grade||"").toLowerCase()){
+      App.subjects.push({
+        name:d.name,
+        short:shortName(d.name),
+        code:(d.code||"").toLowerCase()
+      });
+    }
+  });
+
+  buildModel();
+  renderAll();
+}
+
+/* ================= MODEL ================= */
+function buildModel(){
+
+  const {students,results,subjects}=App;
+
+  const list=[];
+
+  Object.keys(results).forEach(id=>{
+
+    const s=students[id]||{};
+
+    // ✅ FIX 1: define properly
+    let subjectScores = {};
+    let totalPoints = 0;
+    let count = 0;
+
+    subjects.forEach(sub => {
+
+      const d = results[id]?.[sub.code];
+      const score = d?.score || 0;
+
+      subjectScores[sub.code] = score;
+
+      const grade = getGrade(score, App.grading[sub.code]);
+      const points = gradeToPoints(grade);
+
+      totalPoints += points;
+      count++;
+    });
+
+    const mean = count ? (totalPoints / count) : 0;
+
+    list.push({
+      id,
+      admNo: s.admissionNo || "N/A",
+      name: (s.firstName || "") + " " + (s.surname || ""),
+      gender: (s.gender || "").toLowerCase(),
+
+      // ❌ FIX 2: remove undefined "total"
+      total: totalPoints,
+      mean,
+
+      subjectScores,
+      subjectPos: {}
+    });
+  });
+
+  // ================= OVERALL RANK =================
+  list.sort((a,b)=>a.mean-b.mean); 
+  // NOTE: LOWER POINTS = BETTER (KCSE STYLE)
+
+  list.forEach((s,i)=>s.rank=i+1);
+
+  // ================= SUBJECT RANK =================
+  subjects.forEach(sub=>{
+
+    const arr=list.map(s=>({
+      id:s.id,
+      score:s.subjectScores[sub.code]||0
+    }));
+
+    arr.sort((a,b)=>b.score-a.score);
+
+    arr.forEach((r,i)=>{
+      const stu=list.find(s=>s.id===r.id);
+      stu.subjectPos[sub.code]=i+1;
+    });
+
+  });
+
+  App.list=list;
+}
+
+/* ================= RENDER ================= */
+function renderAll(){
+  renderHeader();
+  renderMerit();
+  renderSubjects();
+  renderCharts();
+  renderGender();
+  renderGenderBySubject();
+}
+
+function renderHeader(){
+
+  const f = App.filters;
+
+  document.getElementById("examInfo").innerText =
+    `${f.grade} | ${f.term} | ${f.exam} | ${f.year}`;
+
+  document.getElementById("generatedTime").innerText =
+    "Generated: " + new Date().toLocaleString();
+
+  const avg = App.list.length
+    ? App.list.reduce((a,b)=>a+b.mean,0) / App.list.length
+    : 0;
+
+  document.getElementById("overall").innerHTML =
+    `Students: ${App.list.length}<br>Mean: ${avg.toFixed(2)}%`;
+}
+
+/* ================= HEADER ================= */
+function renderMerit(){
+
+  // ================= HEADER (Subjects FIRST) =================
+  let head = `<tr>
+    <th>Rank</th>
+    <th>Adm No</th>
+    <th>Name</th>
+  `;
+
+  // 🔥 SUBJECT COLUMNS FIRST
+  App.subjects.forEach(s=>{
+    head += `
+      <th>${s.short}</th>
+      <th>G</th>
+      <th>P</th>
+    `;
+  });
+
+  // 🔥 SUMMARY LAST
+  head += `
+    <th>Total</th>
+    <th>Mean</th>
+    <th>Grade</th>
+  </tr>`;
+
+  document.getElementById("meritHead").innerHTML = head;
+
+  // ================= BODY =================
+  let body = "";
+
+  App.list.forEach(stu=>{
+
+    const g = getGrade(stu.mean, App.grading[App.subjects[0]?.code]);
+
+    body += `<tr>
+      <td>${stu.rank}</td>
+      <td>${stu.admNo || "-"}</td>
+      <td class="left">${stu.name}</td>
+    `;
+
+    // 🔥 SUBJECTS FIRST
+    App.subjects.forEach(s=>{
+      const sc = stu.subjectScores[s.code] || 0;
+      const gr = getGrade(sc, App.grading[s.code]);
+      const pos = stu.subjectPos[s.code] || "-";
+
+      body += `
+        <td>${sc.toFixed(1)}</td>
+        <td>${gr}</td>
+        <td>${pos}</td>
+      `;
+    });
+
+    // 🔥 SUMMARY LAST
+    body += `
+      <td><b>${stu.total.toFixed(1)}</b></td>
+      <td><b>${stu.mean.toFixed(1)}</b></td>
+      <td><b>${g}</b></td>
+    </tr>`;
+  });
+
+  document.getElementById("merit").innerHTML = body;
+}
+
+/* ================= SUBJECT ================= */
+function renderSubjects(){
+
+  document.getElementById("subjects").innerHTML=
+  App.subjects.map(s=>{
+    const m=App.list.map(x=>x.subjectScores[s.code]||0);
+    const mean=m.reduce((a,b)=>a+b,0)/m.length;
+    return `<p><b>${s.name}</b> → ${mean.toFixed(1)}</p>`;
+  }).join("");
+}
+
+/* ================= CHARTS ================= */
+function renderCharts(){
+
+  if(App.charts.subject)App.charts.subject.destroy();
+  if(App.charts.grade)App.charts.grade.destroy();
+
+  const labels=[],data=[];
+
+  App.subjects.forEach(s=>{
+    const m=App.list.map(x=>x.subjectScores[s.code]||0);
+    labels.push(s.short);
+    data.push(m.reduce((a,b)=>a+b,0)/m.length);
+  });
+
+  App.charts.subject=new Chart(subjectChart,{
+    type:"bar",
+    data:{labels,datasets:[{label:"Mean",data}]},
+    options:{plugins:{title:{display:true,text:"Subject Performance"}}}
+  });
+
+  const g={EE:0,ME:0,AE:0,BE:0};
+
+  App.list.forEach(s=>{
+    const gr=getGrade(s.mean,App.grading[App.subjects[0]?.code]);
+    if(g[gr]!==undefined)g[gr]++;
+  });
+
+  App.charts.grade=new Chart(gradeChart,{
+    type:"bar",
+    data:{labels:Object.keys(g),datasets:[{label:"Students",data:Object.values(g)}]},
+    options:{plugins:{title:{display:true,text:"Grade Distribution"}}}
+  });
+}
+
+/* ================= GENDER ================= */
+function renderGender(){
+
+  if(App.charts.gender)App.charts.gender.destroy();
+
+  const b=App.list.filter(s=>s.gender==="male").map(s=>s.mean);
+  const g=App.list.filter(s=>s.gender==="female").map(s=>s.mean);
+
+  const bm=b.length?b.reduce((a,b)=>a+b,0)/b.length:0;
+  const gm=g.length?g.reduce((a,b)=>a+b,0)/g.length:0;
+
+  App.charts.gender=new Chart(genderChart,{
+    type:"bar",
+    data:{
+      labels:["Boys","Girls"],
+      datasets:[{label:"Mean",data:[bm,gm]}]
+    },
+    options:{plugins:{title:{display:true,text:"Gender Performance"}}}
+  });
+}
+
+/* ================= GENDER BY SUBJECT ================= */
+function renderGenderBySubject(){
+
+  if(App.charts.genderSubject)App.charts.genderSubject.destroy();
+
+  const labels=[],boysData=[],girlsData=[];
+
+  App.subjects.forEach(s=>{
+
+    const b=[],g=[];
+
+    App.list.forEach(x=>{
+      const sc=x.subjectScores[s.code]||0;
+      if(x.gender==="male")b.push(sc);
+      if(x.gender==="female")g.push(sc);
+    });
+
+    labels.push(s.short);
+    boysData.push(b.length?b.reduce((a,b)=>a+b,0)/b.length:0);
+    girlsData.push(g.length?g.reduce((a,b)=>a+b,0)/g.length:0);
+  });
+
+  App.charts.genderSubject=new Chart(genderSubjectChart,{
+    type:"bar",
+    data:{
+      labels,
+      datasets:[
+        {label:"Boys",data:boysData},
+        {label:"Girls",data:girlsData}
+      ]
+    },
+    options:{plugins:{title:{display:true,text:"Boys vs Girls per Subject"}}}
+  });
+}
+
+function gradeToPoints(grade){
+  const map = {
+    "EE": 1,
+    "ME": 2,
+    "AE": 3,
+    "BE": 4,
+    "CE": 5,
+    "DE": 6,
+    "EE-": 7,
+    "EE--": 8
+  };
+  return map[grade] || 0;
+}
+
+function printSection(sectionId, title = "REPORT") {
+
+  const section = document.getElementById(sectionId);
+  if (!section) return alert("Section not found");
+
+  const school = document.getElementById("schoolName")?.innerText || "";
+  const exam = document.getElementById("examInfo")?.innerText || "";
+  const time = document.getElementById("generatedTime")?.innerText || "";
+
+  const clone = section.cloneNode(true);
+
+  // 🔥 FIX: CONVERT CHARTS USING ORIGINAL CANVAS (NOT CLONE)
+  const originalCanvases = section.querySelectorAll("canvas");
+  const clonedCanvases = clone.querySelectorAll("canvas");
+
+  originalCanvases.forEach((canvas, i) => {
+    try {
+      const img = new Image();
+
+      // get image from ORIGINAL rendered chart
+      img.src = canvas.toDataURL("image/png");
+      img.style.width = "100%";
+      img.style.height = "auto";
+
+      // replace in CLONE
+      clonedCanvases[i].replaceWith(img);
+
+    } catch (e) {
+      console.log("Chart conversion failed", e);
+    }
+  });
+
+  // remove buttons
+  clone.querySelectorAll("button").forEach(b => b.remove());
+
+  const html = `
+    <div>
+      <h2 style="text-align:center;">${school}</h2>
+      <h3 style="text-align:center;">${title}</h3>
+
+      <p style="text-align:center;font-size:13px;">
+        ${exam}<br>
+        ${time}
+      </p>
+
+      ${clone.outerHTML}
+    </div>
+  `;
+
+  const area = document.getElementById("printArea");
+
+  area.style.display = "block";
+  area.innerHTML = html;
+
+  setTimeout(() => window.print(), 500);
+}
+
+function openReport(id){
+  localStorage.setItem("reportStudent", id);
+  window.open("report.html", "_blank");
+}
+
+function openAllReports(){
+  localStorage.setItem("reportStudent", "ALL");
+  window.open("report.html", "_blank");
+}
+
+// AUTO CONVERT ALL CANVAS BEFORE PRINT
+function convertCanvasToImages() {
+  document.querySelectorAll("canvas").forEach(canvas => {
+
+    // avoid duplicate conversion
+    if (canvas.dataset.converted) return;
+
+    const img = document.createElement("img");
+    img.src = canvas.toDataURL("image/png");
+    img.style.width = canvas.style.width || "100%";
+    img.style.height = "auto";
+    img.className = "print-chart";
+
+    canvas.style.display = "none";
+    canvas.dataset.converted = "true";
+
+    canvas.parentNode.appendChild(img);
+  });
+}
+
+// RESTORE AFTER PRINT
+function restoreCanvas() {
+  document.querySelectorAll("canvas").forEach(canvas => {
+    canvas.style.display = "block";
+    canvas.dataset.converted = "";
+
+    const img = canvas.parentNode.querySelector("img.print-chart");
+    if (img) img.remove();
+  });
+}
+
+
+
+
+
+/* ================= START ================= */
+loadData();
+</script>
+
+
+</body>
+</html>

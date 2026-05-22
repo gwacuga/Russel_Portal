@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Students - Russel Academy</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+* * {
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Poppins',sans-serif;
+}
+
+body {
+  display:flex;
+  background:#f8fafc;
+}
+
+/* SIDEBAR */
+.sidebar {
+  width:250px;
+  height:100vh;
+  background:#7f1d1d;
+  color:white;
+  padding:20px;
+  position:fixed;
+  overflow-y:auto;
+}
+
+.sidebar h2 {
+  text-align:center;
+  margin-bottom:20px;
+}
+
+.sidebar a {
+  display:block;
+  color:white;
+  text-decoration:none;
+  padding:12px;
+  margin:5px 0;
+  border-radius:5px;
+}
+
+.sidebar a:hover {
+  background:#facc15;
+  color:black;
+}
+
+/* MAIN */
+.main {
+  margin-left:250px;
+  width:calc(100% - 250px);
+  padding:20px;
+}
+
+/* TOPBAR */
+.topbar {
+  background:white;
+  padding:15px;
+  border-radius:10px;
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  align-items:center;
+  box-shadow:0 5px 15px rgba(0,0,0,0.1);
+}
+
+.search {
+  flex:1;
+  min-width:180px;
+  padding:10px;
+  border:1px solid #ddd;
+  border-radius:8px;
+  outline:none;
+}
+
+select {
+  padding:10px;
+  border:1px solid #ddd;
+  border-radius:8px;
+}
+
+button {
+  padding:10px 15px;
+  border:none;
+  border-radius:6px;
+  background:#7f1d1d;
+  color:white;
+  cursor:pointer;
+}
+
+button:hover {
+  background:#5a1414;
+}
+
+/* GRID */
+.grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:15px;
+  margin-top:20px;
+}
+
+.card {
+  background:white;
+  padding:15px;
+  border-radius:10px;
+  box-shadow:0 5px 15px rgba(0,0,0,0.1);
+  text-align:center;
+}
+
+.card img {
+  width:70px;
+  height:70px;
+  border-radius:50%;
+  object-fit:cover;
+  margin:auto;
+}
+
+.card h3 {
+  color:#7f1d1d;
+  margin-top:10px;
+  font-size:14px;
+}
+
+.card p {
+  font-size:12px;
+}
+
+/* EMPTY STATE */
+.empty {
+  text-align:center;
+  margin-top:40px;
+  color:#888;
+}
+
+/* MODAL */
+.modal {
+  display:none;
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  background:rgba(0,0,0,0.6);
+  justify-content:center;
+  align-items:center;
+  z-index:99999;
+}
+
+.modal-content {
+  background:white;
+  width:90%;
+  max-width:500px;
+  padding:20px;
+  border-radius:12px;
+}
+
+/* INPUTS */
+.modal-content input {
+  width:100%;
+  padding:10px;
+  margin:6px 0;
+  border-radius:8px;
+  border:1px solid #ddd;
+}
+
+/* IMAGE */
+.mPhoto {
+  width:90px;
+  height:90px;
+  border-radius:50%;
+  display:block;
+  margin:auto;
+}
+
+/* MODAL GRID */
+.modal-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin-top:10px;
+  font-size:13px;
+}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  body{
+    flex-direction:column;
+  }
+
+  .sidebar{
+    position:relative;
+    width:100%;
+    height:auto;
+    text-align:center;
+  }
+
+  .sidebar a{
+    display:inline-block;
+    margin:5px;
+  }
+
+  .main{
+    margin-left:0;
+    width:100%;
+  }
+}
+
+@media(max-width:600px){
+
+  .topbar{
+    flex-direction:column;
+    align-items:stretch;
+  }
+
+  button, select, .search{
+    width:100%;
+  }
+
+  .modal-grid{
+    grid-template-columns:1fr;
+  }
+
+  .card{
+    padding:12px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+  <h2>Admin Panel</h2>
+  <a href="admin.html">Dashboard</a>
+  <a href="studentsadmin.html">Students</a>
+  <a href="class_list.html">Class List</a>
+</div>
+
+<div class="main">
+
+  <div class="topbar">
+
+    <input type="text" id="searchInput" class="search" placeholder="Search name / admission no">
+
+    <select id="gradeFilter">
+      <option value="">All Grades</option>
+      <option>PP1</option>
+      <option>PP2</option>
+      <option>Grade 1</option>
+      <option>Grade 2</option>
+      <option>Grade 3</option>
+      <option>Grade 4</option>
+      <option>Grade 5</option>
+      <option>Grade 6</option>
+      <option>Grade 7</option>
+      <option>Grade 8</option>
+      <option>Grade 9</option>
+    </select>
+
+    <button onclick="searchStudents()">Search</button>
+    <button onclick="window.location.href='add_student.html'">+ Add Student</button>
+  </div>
+
+  <div id="results" class="grid"></div>
+  <div id="empty" class="empty">
+  <p><b>Search Required</b></p>
+  <p>Enter a name, admission number, or select a grade</p>
+</div>
+
+</div>
+
+<!-- VIEW MODAL -->
+<div id="studentModal" class="modal">
+  <div class="modal-content">
+
+    <span class="close" onclick="closeModal()">&times;</span>
+
+    <img id="mPhoto" class="mPhoto">
+    <h2 id="mName"></h2>
+
+    <div class="modal-grid">
+      <p><b>ADM:</b> <span id="mAdm"></span></p>
+      <p><b>Grade:</b> <span id="mGrade"></span></p>
+      <p><b>Gender:</b> <span id="mGender"></span></p>
+      <p><b>Parent:</b> <span id="mParent"></span></p>
+      <p><b>Phone:</b> <span id="mPhone"></span></p>
+      <p><b>Email:</b> <span id="mEmail"></span></p>
+      <p><b>NEMIS:</b> <span id="mNEMIS"></span></p>
+      <p><b>DOB:</b> <span id="mDOB"></span></p>
+    </div>
+
+    <hr>
+
+    <button onclick="editStudent()">✏️ Edit Student</button>
+    <button onclick="deleteStudent()" style="background:red;">🗑 Delete</button>
+
+  </div>
+</div>
+
+<!-- EDIT MODAL -->
+<div id="editModal" class="modal">
+  <div class="modal-content">
+
+    <h2>Edit Student</h2>
+
+    <input id="eFirstName" placeholder="First Name">
+    <input id="eSecondName" placeholder="Second Name">
+    <input id="eSurname" placeholder="Surname">
+    <input id="eParentPhone" placeholder="Parent Phone">
+    <input id="eGrade" placeholder="Grade">
+    <input id="eEmail" placeholder="Email">
+    <input id="ePassword" placeholder="Password">
+    <input id="ePhoto" placeholder="Photo URL">
+    <button type="button" onclick="openImageTool()" style="background:#2563eb;">
+      🌐 Get Image URL
+    </button>
+
+    <img id="ePreview" style="width:80px;height:80px;border-radius:50%;display:none;margin:auto;">
+
+    <button onclick="saveEdit()">💾 Save</button>
+    <button onclick="closeEdit()" style="background:#999;">Cancel</button>
+
+  </div>
+</div>
+
+<!-- DELETE MODAL -->
+<div id="deleteModal" class="modal">
+  <div class="modal-content">
+
+    <h2 style="color:red;">Delete Student</h2>
+
+    <p style="text-align:center;">Type <b id="deleteNameLabel"></b> to confirm</p>
+
+    <input id="deleteConfirmInput" placeholder="Enter first name">
+
+    <button onclick="confirmDelete()" style="background:red;">Confirm</button>
+    <button onclick="closeDelete()" style="background:#999;">Cancel</button>
+
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<script>
+firebase.initializeApp({
+  databaseURL: "https://schooldb-1826c-default-rtdb.firebaseio.com/"
+});
+
+const db = firebase.database();
+
+let allStudents = [];
+let currentKey = "";
+let currentYear = "";
+let deleteTargetName = "";
+
+/* LOAD */
+function loadStudents(){
+  db.ref("students").once("value").then(snap => {
+    allStudents = [];
+
+    snap.forEach(studentSnap => {
+      const key = studentSnap.key;
+      const years = studentSnap.val();
+
+      Object.keys(years).forEach(year => {
+        allStudents.push({
+          key,
+          year,
+          data: years[year]
+        });
+      });
+    });
+
+    // DO NOT render automatically
+    document.getElementById("results").innerHTML = "";
+    document.getElementById("empty").innerText = "Search students 🔍";
+  });
+}
+
+loadStudents();
+
+
+/* SEARCH */
+function searchStudents(){
+
+  const value = document.getElementById("searchInput").value.toLowerCase().trim();
+  const grade = document.getElementById("gradeFilter").value;
+
+  const box = document.getElementById("results");
+  const empty = document.getElementById("empty");
+
+  // REQUIRE ACTION (prevents accidental full list)
+  if(!value && !grade){
+    box.innerHTML = "";
+    empty.innerText = "Please enter search or select filter 🔍";
+    return;
+  }
+
+  const filtered = allStudents.filter(item => {
+
+    const s = item.data;
+
+    const name = `${s.firstName||""} ${s.secondName||""} ${s.surname||""}`.toLowerCase();
+    const adm = (s.admissionNo||"").toLowerCase();
+
+    const matchText = value ? (name.includes(value) || adm.includes(value)) : true;
+    const matchGrade = grade ? s.grade === grade : true;
+
+    return matchText && matchGrade;
+  });
+
+  render(filtered);
+}
+document.getElementById("gradeFilter").addEventListener("change", searchStudents);
+
+/* RENDER */
+function render(list){
+  const box = document.getElementById("results");
+  const empty = document.getElementById("empty");
+
+  box.innerHTML = "";
+
+  if(list.length === 0){
+    empty.innerText = "No student found ❌";
+    return;
+  }
+
+  empty.innerText = "";
+
+  list.forEach(item => {
+    const s = item.data;
+
+    box.innerHTML += `
+      <div class="card">
+        <img src="${s.photo || 'https://via.placeholder.com/100'}">
+        <h3>${s.firstName||""} ${s.secondName||""} ${s.surname||""}</h3>
+        <p>ADM: ${s.admissionNo||""}</p>
+        <p>Grade: ${s.grade||""}</p>
+        <button onclick="viewStudent('${item.key}','${item.year}')">View</button>
+      </div>
+    `;
+  });
+}
+
+/* VIEW */
+function viewStudent(key, year){
+  currentKey = key;
+  currentYear = year;
+
+  db.ref(`students/${key}/${year}`).once("value").then(snap => {
+    const s = snap.val();
+
+    document.getElementById("mPhoto").src = s.photo || "";
+    document.getElementById("mName").innerText = `${s.firstName||""} ${s.surname||""}`;
+
+    document.getElementById("mAdm").innerText = s.admissionNo||"";
+    document.getElementById("mGrade").innerText = s.grade||"";
+    document.getElementById("mGender").innerText = s.gender||"";
+    document.getElementById("mParent").innerText = s.parentName||"";
+    document.getElementById("mPhone").innerText = s.parentPhone||"";
+    document.getElementById("mEmail").innerText = s.email||"";
+    document.getElementById("mNEMIS").innerText = s.nemis||"";
+    document.getElementById("mDOB").innerText = s.dob||"";
+
+    document.getElementById("studentModal").style.display = "flex";
+  });
+}
+
+/* EDIT */
+function editStudent(){
+  db.ref(`students/${currentKey}/${currentYear}`).once("value").then(snap => {
+    const s = snap.val();
+
+    eFirstName.value = s.firstName||"";
+    eSecondName.value = s.secondName||"";
+    eSurname.value = s.surname||"";
+    eParentPhone.value = s.parentPhone||"";
+    eGrade.value = s.grade||"";
+    eEmail.value = s.email||"";
+    ePassword.value = s.password||"";
+    ePhoto.value = s.photo||"";
+
+    ePreview.style.display = s.photo ? "block" : "none";
+    ePreview.src = s.photo||"";
+
+    editModal.style.display = "flex";
+  });
+}
+
+/* SAVE EDIT */
+function saveEdit(){
+  db.ref(`students/${currentKey}/${currentYear}`).update({
+    firstName: eFirstName.value,
+    secondName: eSecondName.value,
+    surname: eSurname.value,
+    parentPhone: eParentPhone.value,
+    grade: eGrade.value,
+    email: eEmail.value,
+    password: ePassword.value,
+    photo: ePhoto.value
+  }).then(() => {
+    alert("Updated");
+    editModal.style.display = "none";
+    loadStudents();
+  });
+}
+
+/* DELETE */
+function deleteStudent(){
+  const s = allStudents.find(x => x.key === currentKey);
+  if(!s) return alert("Not found");
+
+  deleteTargetName = (s.data.firstName||"").toLowerCase();
+  deleteNameLabel.innerText = deleteTargetName;
+
+  deleteModal.style.display = "flex";
+}
+
+function confirmDelete(){
+  const input = deleteConfirmInput.value.toLowerCase();
+
+  if(input !== deleteTargetName){
+    return alert("Name mismatch");
+  }
+
+  db.ref(`students/${currentKey}/${currentYear}`).remove().then(() => {
+    closeDelete();
+    closeModal();
+    loadStudents();
+  });
+}
+function openImageTool(){
+  window.open("https://img.remit.ee/en", "_blank");
+}
+/* CLOSE */
+function closeModal(){ studentModal.style.display="none"; }
+function closeEdit(){ editModal.style.display="none"; }
+function closeDelete(){ deleteModal.style.display="none"; }
+
+/* PREVIEW */
+ePhoto.oninput = () => {
+  if(ePhoto.value){
+    ePreview.src = ePhoto.value;
+    ePreview.style.display = "block";
+  } else {
+    ePreview.style.display = "none";
+  }
+};
+window.onload = function(){
+  const params = new URLSearchParams(window.location.search);
+  const grade = params.get("grade");
+
+  if(grade){
+    gradeFilter.value = grade;
+    searchStudents();
+  }
+};
+</script>
+
+</body>
+</html>

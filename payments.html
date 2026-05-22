@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payments - School System</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+body{
+  margin:0;
+  font-family:Poppins;
+  background:#f8fafc;
+}
+
+.topbar{
+  background:#7f1d1d;
+  color:white;
+  padding:15px;
+  font-weight:600;
+}
+
+.container{
+  max-width:900px;
+  margin:auto;
+  padding:20px;
+}
+
+.card{
+  background:white;
+  padding:20px;
+  border-radius:10px;
+  box-shadow:0 5px 15px rgba(0,0,0,0.05);
+  margin-bottom:20px;
+}
+
+input, select{
+  width:100%;
+  padding:10px;
+  margin:6px 0;
+  border:1px solid #ddd;
+  border-radius:6px;
+}
+
+button{
+  width:100%;
+  padding:12px;
+  background:#7f1d1d;
+  color:white;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+}
+
+button:hover{
+  background:#5a1414;
+}
+
+.student{
+  padding:10px;
+  margin:5px 0;
+  border:1px solid #eee;
+  border-radius:6px;
+  cursor:pointer;
+}
+
+.student:hover{
+  background:#f1f5f9;
+}
+
+.info{
+  margin-top:10px;
+  padding:10px;
+  background:#f1f5f9;
+  border-radius:6px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="topbar">
+  Payment System (Grade + Search + Cashier Mode)
+</div>
+
+<div class="container">
+
+<!-- FILTER -->
+<div class="card">
+  <h3>Filter Students</h3>
+
+  <select id="gradeFilter" onchange="loadStudents()">
+    <option value="">Select Grade</option>
+    <option>Grade 1</option>
+    <option>Grade 2</option>
+    <option>Grade 3</option>
+    <option>Grade 4</option>
+    <option>Grade 5</option>
+    <option>Grade 6</option>
+    <option>Grade 7</option>
+    <option>Grade 8</option>
+    <option>Grade 9</option>
+  </select>
+
+  <input type="text" id="search" placeholder="Search by name or admission number" oninput="renderStudents()">
+
+  <div id="studentList"></div>
+</div>
+
+<!-- SELECTED STUDENT -->
+<div class="card">
+  <h3>Selected Student</h3>
+  <div id="selectedInfo" class="info">No student selected</div>
+</div>
+
+<!-- PAYMENT -->
+<div class="card">
+  <h3>Make Payment</h3>
+
+  <input type="number" id="amount" placeholder="Amount">
+
+  <select id="method">
+    <option>Cash</option>
+    <option>M-Pesa</option>
+    <option>Bank</option>
+  </select>
+
+  <button onclick="makePayment()">Submit Payment</button>
+</div>
+
+</div>
+
+<!-- FIREBASE -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<script>
+firebase.initializeApp({
+  databaseURL: "https://schooldb-1826c-default-rtdb.firebaseio.com"
+});
+
+const db = firebase.database();
+
+let allStudents = {};
+let selectedStudent = null;
+
+/* LOAD STUDENTS */
+function loadStudents(){
+
+  const grade = document.getElementById("gradeFilter").value;
+
+  db.ref("students").once("value").then(snap => {
+
+    allStudents = snap.val() || {};
+
+    // 🔥 CLEAR ON SEARCH
+    selectedStudent = null;
+    document.getElementById("selectedInfo").innerHTML = "No student selected";
+    document.getElementById("amount").value = "";
+
+    renderStudents();
+
+  });
+
+}
+
+/* RENDER LIST */
+function renderStudents(){
+
+  const list = document.getElementById("studentList");
+  const search = document.getElementById("search").value.toLowerCase();
+  const grade = document.getElementById("gradeFilter").value;
+
+  list.innerHTML = "";
+
+  for(let id in allStudents){
+
+    const s = allStudents[id];
+
+    if(grade && s.grade !== grade) continue;
+
+    const name = (s.firstName + " " + s.surname).toLowerCase();
+
+    if(search && !name.includes(search) && !id.toLowerCase().includes(search)){
+      continue;
+    }
+
+    const div = document.createElement("div");
+    div.className = "student";
+
+    div.innerHTML = `
+      <b>${s.firstName} ${s.surname}</b><br>
+      ${s.grade} | ${id}
+    `;
+
+    div.onclick = () => selectStudent(id, s);
+
+    list.appendChild(div);
+  }
+}
+
+/* SELECT STUDENT */
+function selectStudent(id, s){
+
+  selectedStudent = id;
+
+  document.getElementById("selectedInfo").innerHTML = `
+    <b>Name:</b> ${s.firstName} ${s.surname}<br>
+    <b>Grade:</b> ${s.grade}<br>
+    <b>Admission No:</b> ${id}
+  `;
+
+  document.getElementById("amount").value = "";
+}
+
+/* PAYMENT */
+function makePayment(){
+
+  if(!selectedStudent){
+    alert("Select a student first");
+    return;
+  }
+
+  const amount = Number(document.getElementById("amount").value);
+  const method = document.getElementById("method").value;
+
+  if(!amount){
+    alert("Enter amount");
+    return;
+  }
+
+  const year = new Date().getFullYear();
+  const term = "Term 1";
+
+  const feeRef = db.ref(`studentFees/${selectedStudent}/${year}/${term}`);
+
+  feeRef.once("value").then(snap => {
+
+    const fee = snap.val();
+
+    const newPaid = (fee.paid || 0) + amount;
+    const newBalance = (fee.total || 0) - newPaid;
+
+    feeRef.update({
+      paid: newPaid,
+      balance: newBalance
+    });
+
+    const paymentId = Date.now();
+
+    db.ref(`payments/${selectedStudent}/${year}/${term}/${paymentId}`).set({
+      amount,
+      method,
+      date: new Date().toISOString()
+    });
+
+    alert("Payment successful!");
+
+    // 🔥 CLEAR AFTER PAYMENT
+    document.getElementById("amount").value = "";
+    selectedStudent = null;
+    document.getElementById("selectedInfo").innerHTML = "No student selected";
+
+  });
+
+}
+
+/* INITIAL LOAD */
+loadStudents();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Announcements - Russel Academy</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Poppins',sans-serif;
+}
+
+body{
+  background:#f8fafc;
+  display:flex;
+  min-height:100vh;
+}
+
+/* SIDEBAR */
+
+.sidebar{
+  width:250px;
+  background:#7f1d1d;
+  color:white;
+  padding:20px;
+  position:fixed;
+  height:100vh;
+  overflow-y:auto;
+}
+
+.sidebar h2{
+  text-align:center;
+  margin-bottom:25px;
+}
+
+.sidebar a{
+  display:block;
+  color:white;
+  text-decoration:none;
+  padding:12px;
+  border-radius:8px;
+  margin-bottom:8px;
+  transition:0.3s;
+}
+
+.sidebar a:hover,
+.sidebar a.active{
+  background:#facc15;
+  color:black;
+}
+
+/* MAIN */
+
+.main{
+  margin-left:250px;
+  width:calc(100% - 250px);
+  padding:25px;
+}
+
+/* TOPBAR */
+
+.topbar{
+  background:white;
+  padding:18px 25px;
+  border-radius:15px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  box-shadow:0 10px 25px rgba(0,0,0,0.08);
+  margin-bottom:25px;
+  flex-wrap:wrap;
+  gap:15px;
+}
+
+.topbar h2{
+  color:#7f1d1d;
+}
+
+/* GRID */
+
+.grid{
+  display:grid;
+  grid-template-columns:350px 1fr;
+  gap:25px;
+}
+
+/* CARD */
+
+.card{
+  background:white;
+  padding:25px;
+  border-radius:18px;
+  box-shadow:0 10px 25px rgba(0,0,0,0.08);
+}
+
+/* FORM */
+
+.form-group{
+  margin-bottom:18px;
+}
+
+label{
+  display:block;
+  margin-bottom:8px;
+  font-weight:600;
+  color:#374151;
+}
+
+input,
+textarea,
+select{
+  width:100%;
+  padding:12px;
+  border:1px solid #ddd;
+  border-radius:10px;
+  outline:none;
+  transition:0.3s;
+}
+
+textarea{
+  min-height:140px;
+  resize:none;
+}
+
+input:focus,
+textarea:focus,
+select:focus{
+  border-color:#7f1d1d;
+  box-shadow:0 0 0 3px rgba(127,29,29,0.1);
+}
+
+/* BUTTONS */
+
+.btn{
+  border:none;
+  padding:12px 18px;
+  border-radius:10px;
+  cursor:pointer;
+  color:white;
+  font-weight:600;
+  transition:0.3s;
+}
+
+.btn-primary{
+  background:#7f1d1d;
+}
+
+.btn-primary:hover{
+  background:#5b1515;
+}
+
+.btn-warning{
+  background:#d97706;
+}
+
+.btn-warning:hover{
+  background:#b45309;
+}
+
+.btn-danger{
+  background:#dc2626;
+}
+
+.btn-danger:hover{
+  background:#991b1b;
+}
+
+.btn-secondary{
+  background:#6b7280;
+}
+
+.btn-secondary:hover{
+  background:#4b5563;
+}
+
+/* ANNOUNCEMENTS */
+
+.announcement{
+  background:#fff7ed;
+  border-left:6px solid #7f1d1d;
+  padding:18px;
+  border-radius:14px;
+  margin-bottom:18px;
+  transition:0.3s;
+}
+
+.announcement:hover{
+  transform:translateY(-2px);
+}
+
+.announcement h3{
+  color:#7f1d1d;
+  margin-bottom:10px;
+}
+
+.announcement p{
+  color:#374151;
+  line-height:1.6;
+}
+
+.badges{
+  margin-top:15px;
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+}
+
+.badge{
+  background:#7f1d1d;
+  color:white;
+  padding:5px 12px;
+  border-radius:20px;
+  font-size:12px;
+}
+
+.date{
+  background:#e5e7eb;
+  color:#374151;
+}
+
+.actions{
+  margin-top:18px;
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+}
+
+/* EMPTY */
+
+.empty{
+  text-align:center;
+  color:gray;
+  padding:40px;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:950px){
+
+  body{
+    flex-direction:column;
+  }
+
+  .sidebar{
+    position:relative;
+    width:100%;
+    height:auto;
+  }
+
+  .main{
+    margin-left:0;
+    width:100%;
+  }
+
+  .grid{
+    grid-template-columns:1fr;
+  }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+
+<div class="sidebar">
+
+  <h2>Admin Panel</h2>
+
+  <a href="admin.html">Dashboard</a>
+  <a href="studentsadmin.html">Students</a>
+  <a href="teachersadmin.html">Teachers</a>
+  <a href="class_list.html">Classes</a>
+  <a href="test.html">Exam Analysis</a>
+  <a href="examentry.html">Exam Entry</a>
+  <a href="timetable.html">Timetable</a>
+  <a href="fees-dashboard.html">💰 Fees</a>
+
+  <a href="#" class="active">📢 Announcements</a>
+
+  <a href="settings.html">Settings</a>
+
+</div>
+
+<!-- MAIN -->
+
+<div class="main">
+
+  <!-- TOPBAR -->
+
+  <div class="topbar">
+
+    <h2>📢 School Announcements</h2>
+
+    <button class="btn btn-secondary" onclick="goDashboard()">
+      ← Dashboard
+    </button>
+
+  </div>
+
+  <!-- GRID -->
+
+  <div class="grid">
+
+    <!-- CREATE / UPDATE -->
+
+    <div class="card">
+
+      <h3 id="formTitle">Create Announcement</h3>
+
+      <br>
+
+      <div class="form-group">
+        <label>Announcement Title</label>
+
+        <input type="text" id="title" placeholder="Enter title">
+      </div>
+
+      <div class="form-group">
+        <label>Announcement Message</label>
+
+        <textarea id="message" placeholder="Write announcement here..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Audience</label>
+
+        <select id="target">
+
+          <option value="">Select Audience</option>
+
+          <option value="general">
+            General (Everyone)
+          </option>
+
+          <option value="students">
+            Students Only
+          </option>
+
+          <option value="teachers">
+            Teachers Only
+          </option>
+
+          <option value="students_teachers">
+            Students & Teachers
+          </option>
+
+        </select>
+
+      </div>
+
+      <button class="btn btn-primary" onclick="saveAnnouncement()">
+        Save Announcement
+      </button>
+
+      <button
+        class="btn btn-secondary"
+        onclick="resetForm()"
+        style="display:none;"
+        id="cancelBtn"
+      >
+        Cancel Edit
+      </button>
+
+    </div>
+
+    <!-- LIST -->
+
+    <div class="card">
+
+      <h3>Published Announcements</h3>
+
+      <br>
+
+      <div id="announcementList"></div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- FIREBASE -->
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<script>
+
+const firebaseConfig = {
+
+  databaseURL:
+  "https://schooldb-1826c-default-rtdb.firebaseio.com/"
+
+};
+
+firebase.initializeApp(firebaseConfig);
+
+const db = firebase.database();
+
+/* EDITING ID */
+
+let editingId = null;
+
+/* SAVE */
+
+function saveAnnouncement(){
+
+  const title =
+  document.getElementById("title").value.trim();
+
+  const message =
+  document.getElementById("message").value.trim();
+
+  const audience =
+  document.getElementById("target").value;
+
+  if(!title || !message || !audience){
+
+    alert("Fill all fields");
+
+    return;
+  }
+
+  const id = editingId || Date.now();
+
+  db.ref("announcements/" + id).set({
+
+    title,
+    message,
+    audience,
+    status:"active",
+    createdAt:new Date().toLocaleString(),
+    createdBy:"Admin"
+
+  });
+
+  alert(editingId
+    ? "Announcement Updated ✅"
+    : "Announcement Created 🔥"
+  );
+
+  resetForm();
+}
+
+/* LOAD */
+
+db.ref("announcements").on("value", snap => {
+
+  const list =
+  document.getElementById("announcementList");
+
+  list.innerHTML = "";
+
+  if(!snap.exists()){
+
+    list.innerHTML = `
+      <div class="empty">
+        No announcements available
+      </div>
+    `;
+
+    return;
+  }
+
+  const announcements = [];
+
+  snap.forEach(child => {
+
+    announcements.push({
+
+      id:child.key,
+      ...child.val()
+
+    });
+
+  });
+
+  announcements.reverse();
+
+  announcements.forEach(a => {
+
+    list.innerHTML += `
+
+      <div class="announcement">
+
+        <h3>${a.title}</h3>
+
+        <p>${a.message}</p>
+
+        <div class="badges">
+
+          <div class="badge">
+            ${formatTarget(a.target)}
+          </div>
+
+          <div class="badge date">
+            ${a.createdAt}
+          </div>
+
+        </div>
+
+        <div class="actions">
+
+          <button
+            class="btn btn-warning"
+            onclick="editAnnouncement(
+              '${a.id}',
+              \`${a.title}\`,
+              \`${a.message}\`,
+              '${a.target}'
+            )"
+          >
+            Edit
+          </button>
+
+          <button
+            class="btn btn-danger"
+            onclick="deleteAnnouncement('${a.id}')"
+          >
+            Delete
+          </button>
+
+        </div>
+
+      </div>
+
+    `;
+
+  });
+
+});
+
+/* EDIT */
+
+function editAnnouncement(id,title,message,target){
+
+  editingId = id;
+
+  document.getElementById("title").value = title;
+
+  document.getElementById("message").value = message;
+
+  document.getElementById("target").value = target;
+
+  document.getElementById("formTitle").innerText =
+  "Update Announcement";
+
+  document.getElementById("cancelBtn").style.display =
+  "inline-block";
+
+  window.scrollTo({
+    top:0,
+    behavior:"smooth"
+  });
+
+}
+
+/* RESET */
+
+function resetForm(){
+
+  editingId = null;
+
+  document.getElementById("title").value = "";
+
+  document.getElementById("message").value = "";
+
+  document.getElementById("target").value = "";
+
+  document.getElementById("formTitle").innerText =
+  "Create Announcement";
+
+  document.getElementById("cancelBtn").style.display =
+  "none";
+
+}
+
+/* DELETE */
+
+function deleteAnnouncement(id){
+
+  if(confirm("Delete this announcement?")){
+
+    db.ref("announcements/" + id).remove();
+
+  }
+
+}
+
+/* TARGET */
+
+function formatTarget(target){
+
+  switch(target){
+
+    case "general":
+      return "🌍 General";
+
+    case "students":
+      return "🎓 Students";
+
+    case "teachers":
+      return "👨‍🏫 Teachers";
+
+    case "students_teachers":
+      return "🎓👨‍🏫 Students & Teachers";
+
+    default:
+      return target;
+
+  }
+
+}
+
+/* DASHBOARD */
+
+function goDashboard(){
+
+  window.location.href = "admin.html";
+
+}
+
+</script>
+
+</body>
+</html>

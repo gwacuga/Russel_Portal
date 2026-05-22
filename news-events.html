@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>News & Events - Russel Academy</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Poppins',sans-serif;
+}
+
+body{
+  background:#f8fafc;
+  color:#1f2937;
+}
+
+/* NAV */
+nav{
+  background:#7f1d1d;
+  color:white;
+  padding:16px 30px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+}
+
+nav h1{
+  font-size:20px;
+}
+
+nav a{
+  color:white;
+  text-decoration:none;
+  margin-left:15px;
+  font-size:14px;
+}
+
+/* HERO */
+.hero{
+  background:
+    linear-gradient(rgba(0,0,0,0.6),rgba(0,0,0,0.6)),
+    url('https://images.unsplash.com/photo-1523240795612-9a054b0db644')
+    center/cover no-repeat;
+
+  height:35vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  color:white;
+  text-align:center;
+  padding:20px;
+}
+
+.hero h2{
+  font-size:34px;
+}
+
+.hero p{
+  color:#facc15;
+  margin-top:8px;
+}
+
+/* CONTAINER */
+.container{
+  max-width:1100px;
+  margin:auto;
+  padding:40px 15px;
+}
+
+/* GRID */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+  gap:20px;
+}
+
+/* CARD */
+.card{
+  background:white;
+  border-radius:16px;
+  box-shadow:0 10px 25px rgba(0,0,0,0.08);
+  overflow:hidden;
+  transition:0.3s;
+}
+
+.card:hover{
+  transform:translateY(-5px);
+}
+
+.content{
+  padding:18px;
+}
+
+.badge{
+  display:inline-block;
+  background:#7f1d1d;
+  color:white;
+  padding:5px 10px;
+  border-radius:20px;
+  font-size:11px;
+  margin-bottom:10px;
+}
+
+.title{
+  font-weight:600;
+  color:#7f1d1d;
+  margin-bottom:8px;
+}
+
+.text{
+  font-size:14px;
+  color:#6b7280;
+  margin-bottom:10px;
+}
+
+.date{
+  font-size:12px;
+  color:gray;
+}
+
+/* EMPTY */
+.empty{
+  text-align:center;
+  padding:40px;
+  color:gray;
+}
+
+/* FOOTER */
+footer{
+  background:#78350f;
+  color:white;
+  text-align:center;
+  padding:20px;
+  margin-top:40px;
+}
+
+/* MOBILE */
+@media(max-width:768px){
+  nav{
+    flex-direction:column;
+    text-align:center;
+  }
+
+  nav a{
+    display:inline-block;
+    margin-top:8px;
+  }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- NAV -->
+<nav>
+  <h1>Russel Academy</h1>
+
+  <div>
+    <a href="index.html">Home</a>
+    <a href="about-history.html">About</a>
+    <a href="academics.html">Academics</a>
+    <a href="student-life.html">Student Life</a>
+    <a href="news-events.html">News</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div>
+    <h2>News & Events</h2>
+    <p>Latest updates from Russel Academy</p>
+  </div>
+</section>
+
+<!-- CONTENT -->
+<div class="container">
+
+  <div class="grid" id="newsContainer">
+
+    <div class="empty">Loading announcements...</div>
+
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer>
+  © 2026 Russel Academy. All rights reserved.
+</footer>
+
+<!-- FIREBASE -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<script>
+
+const firebaseConfig = {
+  databaseURL: "https://schooldb-1826c-default-rtdb.firebaseio.com/"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+/* LOAD ONLY GENERAL ANNOUNCEMENTS */
+function loadNewsEvents(){
+
+  const container = document.getElementById("newsContainer");
+
+  db.ref("announcements").on("value", snap => {
+
+    container.innerHTML = "";
+
+    if(!snap.exists()){
+      container.innerHTML = `<div class="empty">No news or events available</div>`;
+      return;
+    }
+
+    const items = [];
+
+    snap.forEach(child => {
+
+      const data = child.val();
+
+      /* ✅ FILTER ONLY GENERAL */
+      if(data.audience !== "general") return;
+
+      items.push({
+        id: child.key,
+        title: data.title,
+        message: data.message,
+        date: data.createdAt,
+        timestamp: data.timestamp || Date.now()
+      });
+
+    });
+
+    /* sort newest first */
+    items.sort((a,b)=>b.timestamp - a.timestamp);
+
+    if(items.length === 0){
+      container.innerHTML = `<div class="empty">No general announcements available</div>`;
+      return;
+    }
+
+    items.forEach(item => {
+
+      const card = document.createElement("div");
+      card.className = "card";
+
+      card.innerHTML = `
+        <div class="content">
+
+          <div class="badge">
+            🌍 Public Notice
+          </div>
+
+          <div class="title">
+            ${escapeHTML(item.title)}
+          </div>
+
+          <div class="text">
+            ${escapeHTML(item.message)}
+          </div>
+
+          <div class="date">
+            📅 ${item.date}
+          </div>
+
+        </div>
+      `;
+
+      container.appendChild(card);
+
+    });
+
+  });
+
+}
+
+/* SECURITY */
+function escapeHTML(text){
+  const div = document.createElement("div");
+  div.innerText = text;
+  return div.innerHTML;
+}
+
+/* INIT */
+loadNewsEvents();
+
+</script>
+
+</body>
+</html>
